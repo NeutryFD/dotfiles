@@ -1,6 +1,7 @@
 ---
 description: Autonomous coding agent that enforces skill-based language idioms and strict verification loops. Connects every bug to automated regression tests or lint rules, ensuring errors can never recur.
 mode: all
+model: claude-agent/opus#medium
 color: "#D97706"
 permissions:
   - action: "*"
