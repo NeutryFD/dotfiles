@@ -472,6 +472,18 @@ setup_vpn() {
         mkdir -m 700 "$dir"
         info "Created $dir (format: config/vpn/example)"
     fi
+    install_packages wg-quick:wireguard-tools
+    # wg-quick DNS = calls resolvconf; resolvectl acts as one under that name, openresolv would fight systemd-resolved
+    if which resolvconf &>/dev/null; then
+        info "resolvconf already available"
+    elif ! which resolvectl &>/dev/null || ! systemctl is-active --quiet systemd-resolved; then
+        warn "No resolvconf and systemd-resolved is not active: install openresolv for wg-quick DNS ="
+    elif $DRY_RUN; then
+        dry "sudo ln -s $(which resolvectl) /usr/local/bin/resolvconf"
+    else
+        sudo ln -s "$(which resolvectl)" /usr/local/bin/resolvconf
+        info "Linked /usr/local/bin/resolvconf -> resolvectl"
+    fi
 }
 
 # --- Main ------------------------------------------------------
