@@ -526,9 +526,10 @@ status_json() {
          needs_vpn: ($needs == "yes"), route: {ip: ($ip | str), dev: ($dev | str), via_vpn: $via},
          log: ($log | str), via: ($over | words), nested_in: ($nested | str)}')")
     done
-    clients+=("$(jq -cn --arg name "$C_NAME" --arg label "$C_LABEL" --arg color "$C_COLOR" \
+    # jq 1.6 rejects $label, a keyword there
+    clients+=("$(jq -cn --arg name "$C_NAME" --arg lbl "$C_LABEL" --arg color "$C_COLOR" \
       --argjson vpn "$vpn" --argjson tunnels "$(json_array "${tunnels[@]}")" "$JQ_DEFS"'
-      {name: $name, label: $label, color: ($color | str), error: null, vpn: $vpn, tunnels: $tunnels}')")
+      {name: $name, label: $lbl, color: ($color | str), error: null, vpn: $vpn, tunnels: $tunnels}')")
   done
   for pid in "${EXT_VPNS[@]}"; do
     [[ -n "${CLAIMED[$pid]:-}" ]] && continue
