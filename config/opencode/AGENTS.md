@@ -67,6 +67,27 @@ Guidelines:
 - Prefer testing one package at a time.
 - Avoid putting every test in a single global test file.
 
+## Web Frontend Development
+
+Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any repository.
+
+1. **pnpm only**: Pin the exact version in `package.json` (`packageManager`) and commit `pnpm-lock.yaml`. Never commit `package-lock.json` or `yarn.lock`.
+2. **Supply-chain settings** in `pnpm-workspace.yaml` (see [pnpm supply-chain security](https://pnpm.io/supply-chain-security)):
+   - `minimumReleaseAge: 10080` (no version younger than 7 days)
+   - `trustPolicy: no-downgrade`
+   - `strictDepBuilds: true` with an explicit `allowBuilds` list, each entry justified; never `dangerouslyAllowAllBuilds`
+   - `blockExoticSubdeps: true`
+3. **Installs**: CI and Docker use `pnpm install --frozen-lockfile`. Every new dependency needs a reason; prefer the platform or an existing dependency.
+4. **CI gates**: `pnpm audit --audit-level=high`, type check (`tsc`/`svelte-check`), ESLint, Prettier, and unit tests pass. Third-party GitHub Actions are pinned to a full commit SHA.
+5. **Node.js is a build tool**: Production images ship built static files, not a Node.js runtime, unless the project explicitly decides otherwise.
+6. **No third-party runtime resources**: No CDNs, remote fonts, analytics, or telemetry.
+7. **Tokens stay on the server**: Use a backend-for-frontend with an `HttpOnly`, `Secure`, `SameSite` session cookie. Never store credentials or tokens in `localStorage`, `sessionStorage`, or JavaScript-readable cookies.
+8. **CSRF**: Every unsafe request passes server-side CSRF checks (Fetch Metadata / Origin, or tokens).
+9. **Content Security Policy**: Strict, with no `unsafe-inline` or `unsafe-eval` in `script-src`; inline scripts only by hash or nonce. Never render untrusted HTML (`{@html}`, `dangerouslySetInnerHTML`, `innerHTML`) without sanitizing.
+10. **Typed API contract**: Describe the backend API in OpenAPI and generate frontend types from it; do not hand-write request or response types.
+11. **Accessibility**: Semantic landmarks, keyboard operation, visible focus, `aria-current` for navigation, and states conveyed by text, not only colour.
+12. **Formatting**: Prettier for TypeScript and Svelte files on every edit; TypeScript in `strict` mode.
+
 ## Skill Installation
 
 1. **Always install skills locally**: When instructed to install, create, or add a skill, ALWAYS install it globally/locally in OpenCode's local skills directory (`~/.config/opencode/skills/`), NOT inside any project repository.
