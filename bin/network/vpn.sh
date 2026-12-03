@@ -2,7 +2,7 @@
 
 # =============================================================================
 # VPN Script
-# Run per-client VPNs (openfortivpn/openvpn) and sshuttle tunnels over them
+# Run per-client VPNs (openfortivpn/openvpn/wireguard) and sshuttle tunnels over them
 # Clients live in ~/.config/vpn/<client>/, format in $DOTFILES/config/vpn/README.md
 # Usage: vpn [up|down|status|list|edit|help] [<client>[/<tunnel>]]
 # =============================================================================
@@ -97,7 +97,7 @@ load_client() {
   LOAD_ERR=""
   [[ "$1" =~ $NAME_RE ]] || { LOAD_ERR="invalid client name '$1'"; return 1; }
   C_NAME="$1" C_DIR="$VPN_DIR/$1" C_LABEL="$1" C_COLOR=""
-  V_TYPE="" V_CONFIG="" V_ARGS=()
+  V_TYPE="" V_CONFIG="" V_IFACE="" V_ARGS=()
   [[ -f "$C_DIR/client.conf" ]] || { LOAD_ERR="unknown client '$1' (no $C_DIR/client.conf)"; return 1; }
   parse_conf "$C_DIR/client.conf" label color || return 1
   C_LABEL="${CONF[label]:-$1}" C_COLOR="${CONF[color]:-}"
@@ -108,8 +108,8 @@ load_client() {
   [[ -f "$C_DIR/vpn.conf" ]] || return 0
   parse_conf "$C_DIR/vpn.conf" type config args || return 1
   case "${CONF[type]:-}" in
-    openfortivpn|openvpn) V_TYPE="${CONF[type]}" ;;
-    *) LOAD_ERR="$C_DIR/vpn.conf: type must be openfortivpn or openvpn"; return 1 ;;
+    openfortivpn|openvpn|wireguard) V_TYPE="${CONF[type]}" ;;
+    *) LOAD_ERR="$C_DIR/vpn.conf: type must be openfortivpn, openvpn or wireguard"; return 1 ;;
   esac
   config="${CONF[config]:-}"
   [[ -n "$config" ]] || { LOAD_ERR="$C_DIR/vpn.conf: missing config="; V_TYPE=""; return 1; }
@@ -117,6 +117,13 @@ load_client() {
   [[ -f "$config" ]] || { LOAD_ERR="$C_DIR/vpn.conf: config file not found: $config"; V_TYPE=""; return 1; }
   V_CONFIG="$(realpath "$config")"
   read -ra V_ARGS <<< "${CONF[args]:-}"
+  [[ "$V_TYPE" == wireguard ]] || return 0
+  V_IFACE="${V_CONFIG##*/}" V_IFACE="${V_IFACE%.conf}"
+  if [[ "$V_CONFIG" != *.conf || ! "$V_IFACE" =~ ^[A-Za-z0-9_=+.-]{1,15}$ || ! "$V_IFACE" =~ $VPN_IFACE_RE ]]; then
+    LOAD_ERR="$C_DIR/vpn.conf: wireguard config must be named wg<name>.conf (15 chars max before .conf), it names the interface"
+    V_TYPE="" V_IFACE=""
+    return 1
+  fi
 }
 
 # Sets T_* for a tunnel of the loaded client
@@ -188,6 +195,7 @@ build_vpn_cmd() {
   case "$V_TYPE" in
     openfortivpn) VPN_CMD=(openfortivpn -c "$V_CONFIG" "${V_ARGS[@]}") ;;
     openvpn) VPN_CMD=(openvpn --cd "${V_CONFIG%/*}" --config "$V_CONFIG" "${V_ARGS[@]}") ;;
+    wireguard) VPN_CMD=(wg-quick up "$V_CONFIG" "${V_ARGS[@]}") ;;
   esac
 }
 
@@ -398,6 +406,8 @@ scan_ifaces() {
 
 iface_ready() { [[ "${IFACES[$1]:-}" == "up "?* ]]; }
 
+iface_exists() { [[ -n "$1" && -e "/sys/class/net/$1" ]]; }
+
 scan_all() { scan_procs; scan_external; scan_ifaces; }
 
 # --- State -----------------------------------------------------
@@ -439,6 +449,10 @@ state_pid() {
 vpn_status() {
   local pid sudo_pid
   VS_STATE=down VS_MANAGED=false VS_PID="" VS_IFACE="" VS_SINCE=""
+  if [[ "$V_TYPE" == wireguard ]]; then
+    wg_status
+    return 0
+  fi
   if state_alive "$STATE_DIR/$C_NAME.vpn"; then
     VS_MANAGED=true VS_STATE=connecting VS_SINCE="${CONF[start]:-}" VS_IFACE="${CONF[iface]:-}"
     if sudo_pid="$(child_of "${CONF[wrapper]}" sudo)"; then
@@ -453,6 +467,15 @@ vpn_status() {
       VS_STATE=up VS_PID="$pid" VS_SINCE="$(proc_epoch "$pid")"
     fi
   done
+}
+
+# wg-quick leaves no process: up means the interface is up, managed means our wrapper is alive
+wg_status() {
+  if state_alive "$STATE_DIR/$C_NAME.vpn"; then
+    VS_MANAGED=true VS_STATE=connecting VS_SINCE="${CONF[start]:-}" VS_PID="${CONF[wrapper]:-}" VS_IFACE="$V_IFACE"
+  fi
+  [[ "${IFACES[$V_IFACE]:-}" == up* ]] || return 0
+  VS_STATE=up VS_IFACE="$V_IFACE"
 }
 
 # Set TS_* for the loaded tunnel (needs scan_all)
@@ -763,14 +786,84 @@ up_cleanup() {
     wait "$UP_CHILD" 2>/dev/null
     warn "stopped $UP_WHAT"
   fi
+  if [[ -n "${UP_WG:-}" ]] && iface_exists "$V_IFACE"; then
+    wg_down "${UP_TTY:-}" && warn "stopped $UP_WHAT"
+  fi
   if [[ -f "$UP_STATE" ]] && read_state "$UP_STATE" && [[ "${CONF[wrapper]:-}" == "$$" ]]; then
     rm -f "$UP_STATE"
   fi
 }
 
+# Remove the loaded wireguard interface; $1=tty may prompt for the sudo password
+wg_down() {
+  local -a down=(wg-quick down "$V_CONFIG")
+  if sudo -n true 2>/dev/null; then
+    sudo -n "${down[@]}" && return 0
+  elif [[ "${1:-}" == tty ]] && { : < /dev/tty; } 2>/dev/null; then
+    sudo "${down[@]}" && return 0
+  fi
+  warn "could not remove interface $V_IFACE, run: sudo wg-quick down '$V_CONFIG'"
+  return 1
+}
+
+# Background helper of run_wg: start the tunnel once its remote routes through a VPN interface
+wg_watch() {
+  local deadline now dev=""
+  trap 'watch_abort' TERM
+  printf -v now '%(%s)T' -1
+  deadline=$((now + VPN_TIMEOUT))
+  resolve_remote "$T_REMOTE" || { start_tunnel_bg "VPN is up on $V_IFACE"; exit; }
+  while [[ -d "/proc/$$" ]]; do
+    dev="$(route_dev "$R_IP")"
+    [[ "$dev" =~ $VPN_IFACE_RE ]] && { start_tunnel_bg "VPN is up on $dev"; exit; }
+    printf -v now '%(%s)T' -1
+    if (( now >= deadline )); then
+      warn "timed out after ${VPN_TIMEOUT}s waiting for $T_REMOTE ($R_IP) to route through a VPN interface${dev:+ (it goes via $dev)}; tunnel '$C_NAME/$T_NAME' not started, run 'vpn up $C_NAME/$T_NAME' once the VPN is up"
+      exit 1
+    fi
+    sleep 0.5
+  done
+}
+
+# wg-quick exits once the interface is configured, so this script holds the foreground and runs wg-quick down on exit
+run_wg() {
+  local tunnel="$1" rc
+  build_vpn_cmd
+  need wg-quick
+  [[ -z "$tunnel" ]] || need sshuttle
+  check_secret_perms
+  UP_STATE="$STATE_DIR/$C_NAME.vpn" UP_WSTART="$(proc_start $$)" UP_WATCH="" UP_CHILD="" UP_WHAT="VPN '$C_NAME'"
+  UP_WG=1 UP_TTY=tty
+  printf -v UP_START '%(%s)T' -1
+  save_vpn_state "$V_IFACE" || die "cannot write $UP_STATE"
+  trap up_cleanup EXIT
+  trap 'exit 130' INT
+  # Only Ctrl-C may prompt for the down password: after TERM/HUP nobody is watching this terminal
+  trap 'UP_TTY=""; exit 143' TERM HUP
+  warn "starting wireguard for '$C_LABEL' on $V_IFACE${tunnel:+, tunnel '$tunnel' starts once it is up}"
+  env --default-signal=INT,QUIT sudo "${VPN_CMD[@]}" <&0 &
+  UP_CHILD=$!
+  wait "$UP_CHILD"
+  rc=$?
+  UP_CHILD=""
+  (( rc == 0 )) || { UP_WG=""; exit "$rc"; }
+  if [[ -n "$tunnel" ]]; then
+    wg_watch &
+    UP_WATCH=$!
+  fi
+  warn "VPN '$C_LABEL' is up on $V_IFACE (Ctrl-C to stop)"
+  while iface_exists "$V_IFACE"; do
+    sleep 1 &
+    wait "$!"
+  done
+  warn "interface $V_IFACE is gone"
+  exit 1
+}
+
 # Run the loaded client's VPN in the foreground; $1 names a tunnel to start once it is up
 run_vpn() {
   local tunnel="$1" rc
+  [[ "$V_TYPE" == wireguard ]] && run_wg "$tunnel"
   build_vpn_cmd
   need "${VPN_CMD[0]}"
   [[ -z "$tunnel" ]] || need sshuttle
@@ -927,6 +1020,10 @@ vpn_gateway() {
         $1 == "host" { h = $2 } $1 == "port" { p = $2 } END { if (h != "") print h (p != "" ? ":" p : "") }' "$V_CONFIG"
       ;;
     openvpn) awk '$1 == "remote" { printf "%s%s%s", (n++ ? ", " : ""), $2, ($3 != "" ? ":" $3 : "") } END { if (n) print "" }' "$V_CONFIG" ;;
+    wireguard)
+      awk -F'[[:space:]]*=[[:space:]]*' '{ sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, "") }
+        tolower($1) == "endpoint" { printf "%s%s", (n++ ? ", " : ""), $2 } END { if (n) print "" }' "$V_CONFIG"
+      ;;
   esac
 }
 
@@ -1130,11 +1227,17 @@ down_tunnel() {
 down_vpn() {
   local pid
   if stop_state_file "$STATE_DIR/$C_NAME.vpn"; then
+    [[ "$V_TYPE" == wireguard ]] && iface_exists "$V_IFACE" && wg_down tty
     echo "vpn: stopped VPN $C_NAME"
     STOPPED=$((STOPPED + 1))
     return 0
   fi
   [[ -n "$V_TYPE" ]] || return 0
+  if [[ "$V_TYPE" == wireguard ]]; then
+    iface_exists "$V_IFACE" || return 0
+    wg_down tty && echo "vpn: stopped VPN $C_NAME (unmanaged $V_IFACE)" && STOPPED=$((STOPPED + 1))
+    return 0
+  fi
   scan_procs
   scan_external
   for pid in "${EXT_VPNS[@]}"; do
