@@ -8,6 +8,26 @@
       }
     }
   },
+  "model": "qwen-local/qwen4-35b",
+  "provider": {
+    "qwen-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Qwen4 Local llama.cpp",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "qwen4-35b": {
+          "name": "Qwen4 35B A3B GSQ-RCO",
+          "tool_call": true,
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
   "mcp": {
     "servers": {
       "engram": {
