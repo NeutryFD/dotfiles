@@ -6,26 +6,40 @@
         "project": "{file:~/.config/opencode/secrets/vertex-project}",
         "location": "global"
       }
-    }
-  },
-  "model": "qwen-local/qwen4-35b",
-  "provider": {
+    },
+    // Local llama.cpp server started with `llms start` (~/.local/bin/llms)
     "qwen-local": {
-      "npm": "@ai-sdk/openai-compatible",
       "name": "Qwen4 Local llama.cpp",
-      "options": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
         "baseURL": "http://127.0.0.1:8080/v1"
       },
       "models": {
         "qwen4-35b": {
           "name": "Qwen4 35B A3B GSQ-RCO",
-          "tool_call": true,
+          "modelID": "qwen4-35b",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
           "limit": {
-            "context": 65536,
+            "context": 131072,
+            "input": 131072,
             "output": 8192
           }
         }
       }
+    }
+  },
+  "model": "claude-agent/opus",
+  "agents": {
+    // Opus fallback for the local qwen subagent
+    "explore": {
+      "model": "claude-agent/opus"
     }
   },
   "mcp": {
