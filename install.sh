@@ -327,6 +327,23 @@ setup_dunst() {
     link_config "config/dunst" "$HOME/.config/dunst"
 }
 
+setup_git() {
+    echo -e "\n${YELLOW}--- Git ---${NC}"
+    install_packages git
+    # link_config only backs up directories, so keep a copy of an existing regular file
+    local dst="$HOME/.gitconfig" backup
+    if [[ -f "$dst" && ! -L "$dst" ]]; then
+        backup="${dst}.bak-$(date +%Y%m%d%H%M%S)"
+        if $DRY_RUN; then
+            dry "mv $dst $backup"
+        else
+            mv "$dst" "$backup"
+            warn "Moved existing $dst to $backup"
+        fi
+    fi
+    link_config "home/.gitconfig" "$dst"
+}
+
 setup_tmux() {
     echo -e "\n${YELLOW}--- tmux ---${NC}"
     install_packages tmux
@@ -489,7 +506,7 @@ setup_vpn() {
 # --- Main ------------------------------------------------------
 
 # All available modules in default install order
-ALL_MODULES=(host zsh fzf bspwm sxhkd clipmenu dunst polybar gearbox picom ghostty kitty nvim rofi tmux lazygit vpn opencode herdr betterlockscreen)
+ALL_MODULES=(host git zsh fzf bspwm sxhkd clipmenu dunst polybar gearbox picom ghostty kitty nvim rofi tmux lazygit vpn opencode herdr betterlockscreen)
 
 usage() {
     echo "Usage: $0 [--dry-run] [--only <module>[,<module>...]]"
@@ -509,6 +526,7 @@ run_module() {
     local mod="$1"
     case "$mod" in
         host)            setup_host ;;
+        git)             setup_git ;;
         zsh)             setup_zsh ;;
         fzf)             setup_fzf ;;
         bspwm)           setup_bspwm ;;
