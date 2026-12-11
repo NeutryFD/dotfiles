@@ -1,0 +1,21 @@
+[user]
+	email = luisangel20.las@gmail.com
+	name = neutry
+[branch]
+	defaultBranch = main
+[merge]
+	tool = vimdiff
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/bin/gh auth git-credential
+[init]
+	defaultBranch = main
+[pull]
+	rebase = merges
+[rebase]
+	autoStash = true
+[fetch]
+	prune = true
