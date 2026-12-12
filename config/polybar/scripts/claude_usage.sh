@@ -63,8 +63,9 @@ fetch_usage() {
     [[ -n "$token" ]] || return 1
 
     mkdir -p "$CACHE_DIR"
-    response=$(curl -sS -m 10 "$USAGE_URL" \
-        -H "Authorization: Bearer $token" \
+    # Header from stdin: a token in the arguments would show up in ps
+    response=$(printf 'Authorization: Bearer %s\n' "$token" | curl -sS -m 10 "$USAGE_URL" \
+        -H @- \
         -H "anthropic-beta: oauth-2025-04-20" 2>/dev/null) || return 1
 
     if jq -e '.five_hour' >/dev/null 2>&1 <<<"$response"; then
