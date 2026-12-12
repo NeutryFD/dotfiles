@@ -85,7 +85,7 @@ if [ "$BAR_LAYOUT" == "vertical" ]; then
     launch_left_bar "$POLYBAR_VERTICAL_CONFIG" "$DESKTOP_DISPLAY" vbar- "$DESKTOP_COUNT"
 
     launch_polybar "$POLYBAR_VERTICAL_CONFIG" "" \
-        top-gearbox top-privacy top-banner top-volume top-music bottom-resources bottom-vpn bottom-tunnels bottom-ethernet
+        top-gearbox top-privacy top-claude top-banner top-volume top-music bottom-resources bottom-vpn bottom-tunnels bottom-ethernet
 
     # visible bar edge 86 + 10 gap - window_gap
     bspc config left_padding 90
@@ -94,8 +94,9 @@ else
     export BSPWM_PILL_WIDTH=$(( DESKTOP_COUNT * 32 + 59 ))
     export GEARBOX_X=$(( 5 + BSPWM_PILL_WIDTH ))
     export PRIVACY_X=$(( GEARBOX_X + 177 ))
+    export CLAUDE_X=$(( PRIVACY_X + 93 ))
     launch_polybar "$POLYBAR_CONFIG" "" \
-        bspwm gearbox privacy banner volume music left status clock vpn tunnels ethernet
+        bspwm gearbox privacy claude banner volume music left status clock vpn tunnels ethernet
 fi
 
 # Global paddings above also apply here: override them afterwards
