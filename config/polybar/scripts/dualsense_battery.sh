@@ -5,7 +5,7 @@
 # Icon and battery level, coloured like the mouse, while a PlayStation controller is connected
 # (DualSense, DualSense Edge, DualShock 4), grey icon otherwise
 # Requires the dualsense CLI from the gearbox repo (make && sudo make install)
-# Fonts T6 (small icon) and T7 (bold percentage) are defined in the gearbox bars
+# Fonts T8 (gamepad icon) and T7 (bold percentage) are defined in the gearbox bars
 #
 # Usage:
 #   dualsense_battery.sh           print once
@@ -31,7 +31,7 @@ GAMEPAD_ICON="󰊴"
 GAP="%{O4}"
 
 icon() {
-    printf '%%{T6}%%{F%s}%s%%{F-}%%{T-}' "$1" "$2"
+    printf '%%{T8}%%{F%s}%s%%{F-}%%{T-}' "$1" "$2"
 }
 
 value() {
