@@ -93,7 +93,7 @@ else
     # The Pac-Man pill fits its desktops (about 32px each); gearbox and privacy follow it 10px apart
     export BSPWM_PILL_WIDTH=$(( DESKTOP_COUNT * 32 + 59 ))
     export GEARBOX_X=$(( 5 + BSPWM_PILL_WIDTH ))
-    export PRIVACY_X=$(( GEARBOX_X + 107 ))
+    export PRIVACY_X=$(( GEARBOX_X + 177 ))
     launch_polybar "$POLYBAR_CONFIG" "" \
         bspwm gearbox privacy banner volume music left status clock vpn tunnels ethernet
 fi
