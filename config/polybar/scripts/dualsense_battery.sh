@@ -27,8 +27,6 @@ MID_COLOR=$COLOR_WARN
 LOW_COLOR=$COLOR_ALERT
 
 GAMEPAD_ICON="󰊴"
-# The gamepad glyph is wider than the mouse one: extra gap before the percentage
-GAP="%{O4}"
 
 icon() {
     printf '%%{T8}%%{F%s}%s%%{F-}%%{T-}' "$1" "$2"
@@ -67,7 +65,7 @@ print_battery() {
         color=$HIGH_COLOR
     fi
 
-    echo "$(icon "$ICON_COLOR" "$GAMEPAD_ICON") $GAP$(value "$color" "${percent}%")"
+    echo "$(icon "$ICON_COLOR" "$GAMEPAD_ICON") $(value "$color" "${percent}%")"
 }
 
 show_status() {
