@@ -122,7 +122,7 @@ When Manivela finds or encounters an error, bug, or unexpected failure:
 [ 1. Write Reproduction Test / Lint Rule ] ──► (Verify it FAILS)
         │
         ▼
-[ 2. Connect to Permanent Harness ] ────────► (testing/ or linter config)
+[ 2. Connect to Permanent Harness ] ────────► (tests next to the code or linter config)
         │
         ▼
 [ 3. Implement Root-Cause Fix ]
