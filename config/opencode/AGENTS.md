@@ -68,22 +68,20 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Commits
 
 1. **Not commit**: avoid do commits unless explicitly asked
-2. **Use present tense**: Write commit messages in the present tense (e.g., "Add new agent features" instead of "Added new agent features")
-3. **Branch names**: Use descriptive names following the [Conventional Branch spec](https://conventionalbranch.org/) — `<type>/<description>` with lowercase alphanumerics, hyphens, dots. Valid types: `feature`/`feat`, `bugfix`/`fix`, `hotfix`, `release`, `chore`; Trunk branches (`main`, `master`, `develop`) have no prefix. Examples: `feature/agent-improvements`, `bugfix/agent-error-handling`, `ai/refactor-auth-flow`, for release branches use `release/<version>` (e.g., `release/1.2.3`).
-4. **Commit messages**: Use the repository's Conventional Commits style: `<type>(<scope>): <description>` (for example, `feat(prometheus-bridge): add polling adapter`, `fix(deploy): correct runner configuration`, or `ci: route validation jobs`). Keep messages clear, concise, and in present tense.
-5. **Single-line messages**: Use only a one-line commit message with no body/description
-6. **Make small commits**: Split changes into multiple small commits when possible for easier review
-7. **commit by file**: If you have multiple files to change, consider committing changes file by file to keep commits focused and easier to understand
-8. **Never push to remote**: Do NOT push commits to remote unless the user explicitly asks you to. Commits stay local only.
-9. **Use super-commit workflow**: When committing, use the opencode-provided `super-commit` workflow when available. It is not a system shell command; never invoke `super-commit` through Bash. If the workflow is unavailable, use normal non-interactive git commands while following these commit rules.
-10. **Create TODOs for commits**: If you have changes that are not ready to be committed, create TODO comments in the code to track what needs to be done before committing
-11. **Scopes**: Use an optional Conventional Commit scope when it identifies the affected component or directory. Do not require an application or directory prefix outside the Conventional Commit format.
+2. **Branch names**: Use descriptive names following the [Conventional Branch spec](https://conventionalbranch.org/) — `<type>/<description>` with lowercase alphanumerics, hyphens, dots. Valid types: `feature`/`feat`, `bugfix`/`fix`, `hotfix`, `release`, `chore`; Trunk branches (`main`, `master`, `develop`) have no prefix. Examples: `feature/agent-improvements`, `bugfix/agent-error-handling`, `ai/refactor-auth-flow`, for release branches use `release/<version>` (e.g., `release/1.2.3`).
+3. **Commit messages**: Use the repository's Conventional Commits style: `<type>(<scope>): <description>` (for example, `feat(prometheus-bridge): add polling adapter`, `fix(deploy): correct runner configuration`, or `ci: route validation jobs`). Keep messages clear, concise, and in present tense (e.g., "Add new agent features" instead of "Added new agent features").
+4. **Single-line messages**: Use only a one-line commit message with no body/description
+5. **Make small commits**: Split changes into multiple small, focused commits for easier review; when several files change, consider committing file by file
+6. **Never push to remote**: Do NOT push commits to remote unless the user explicitly asks you to. Commits stay local only.
+7. **Use super-commit workflow**: When committing, use the opencode-provided `super-commit` workflow when available. It is not a system shell command; never invoke `super-commit` through Bash. If the workflow is unavailable, use normal non-interactive git commands while following these commit rules.
+8. **Create TODOs for commits**: If you have changes that are not ready to be committed, create TODO comments in the code to track what needs to be done before committing
+9. **Scopes**: Use an optional Conventional Commit scope when it identifies the affected component or directory. Do not require an application or directory prefix outside the Conventional Commit format.
 
 ## Pull Requests and Merges
 
 1. **Use GitHub CLI**: Create and merge pull requests with `gh` unless the user explicitly requests another method.
 2. **Pull request content**: Use a clear title and describe the changes.
-3. **Require authorization**: Do not merge a pull request unless the user explicitly asks or authorizes it. Existing rules requiring explicit authorization for commits and pushes still apply.
+3. **Require authorization**: Do not merge a pull request unless the user explicitly asks or authorizes it.
 4. **Merge method**: Use a merge commit unless the user explicitly requests another method.
 5. **Merge message**: Preserve GitHub's default merge commit message, including the pull request number and source branch. Do not replace it with a custom title such as `merge: <branch>`.
 6. **Verify**: After merging, verify that the resulting merge commit message includes the pull request number.
@@ -151,9 +149,8 @@ Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any
 
 ## Skill Installation
 
-1. **Always install skills locally**: When instructed to install, create, or add a skill, ALWAYS install it globally/locally in OpenCode's local skills directory (`~/.config/opencode/skills/`), NOT inside any project repository.
-2. **Never install in the repository**: NEVER install or create skills inside any repository (e.g. `.opencode/skills/` or `./skills/`) unless explicitly requested by the user.
-3. **Skill-first coding & generation**: Before coding, verify that a language skill exists. When no skill is detected for a language or framework, craft the best skill for it and ask the user if they want to install it locally before proceeding.
+1. **Always install skills locally**: When instructed to install, create, or add a skill, ALWAYS install it in OpenCode's local skills directory (`~/.config/opencode/skills/`). NEVER install or create skills inside any repository (e.g. `.opencode/skills/` or `./skills/`) unless explicitly requested by the user.
+2. **Skill-first coding & generation**: Before coding, verify that a language skill exists. When no skill is detected for a language or framework, craft the best skill for it and ask the user if they want to install it locally before proceeding.
 
 ## Subagent Delegation
 
