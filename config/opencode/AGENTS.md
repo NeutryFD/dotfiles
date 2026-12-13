@@ -1,7 +1,6 @@
 ## Session Behavior
 
-1. **Read AGENTS.md at session start**: Always read this file at the beginning of every session
-2. **Follow all rules below** for the duration of the session
+1. **Follow all rules below** for the duration of the session
 
 ## Coding Principles
 
@@ -67,7 +66,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Commits
 
-1. **Not commit**: avoid do commits unless explicitly asked
+1. **Not commit**: avoid making commits unless explicitly asked
 2. **Branch names**: Use descriptive names following the [Conventional Branch spec](https://conventionalbranch.org/) — `<type>/<description>` with lowercase alphanumerics, hyphens, dots. Valid types: `feature`/`feat`, `bugfix`/`fix`, `hotfix`, `release`, `chore`; Trunk branches (`main`, `master`, `develop`) have no prefix. Examples: `feature/agent-improvements`, `bugfix/agent-error-handling`, `ai/refactor-auth-flow`, for release branches use `release/<version>` (e.g., `release/1.2.3`).
 3. **Commit messages**: Use the repository's Conventional Commits style: `<type>(<scope>): <description>` (for example, `feat(prometheus-bridge): add polling adapter`, `fix(deploy): correct runner configuration`, or `ci: route validation jobs`). Keep messages clear, concise, and in present tense (e.g., "Add new agent features" instead of "Added new agent features").
 4. **Single-line messages**: Use only a one-line commit message with no body/description
@@ -94,7 +93,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 For agent documentation, follow these rules:
 1. Do NOT add project structure unless explicitly asked
-2. Do NOT add examples unless explicitly aske
+2. Do NOT add examples unless explicitly asked
 
 
 ## Manual Changes Detection
@@ -109,18 +108,18 @@ When files have been manually deleted or modified by the user after the model ma
 ## Code Comments
 
 1. **Keep comments to a minimum**: Do not add explanatory or narrative comments; the code should speak for itself
-2. **Allowed comments**: Short section headers matching the file's existing style, and one-line notes that prevent a real mistake (non-obvious gotchas, workarounds)
+2. **Allowed comments**: Short section headers matching the file's existing style, and one-line notes that prevent a real mistake (non-obvious gotchas, workarounds), and the `TODO` comments required by the Commits rules for uncommitted work
 3. **One line each**: No multi-line comment paragraphs; script headers are a single short line
-4. **Do not touch existing comments** unless asked or they become wrong after your change
+4. **Fix comments your change makes wrong**: Leave other existing comments alone unless asked (see Surgical Changes)
 
 ## Memory
 1. Always use engram to get context of project
 
-## Go Tests
+## Tests
 
-One important principle: Tests should describe what the software is supposed to do, not how its implementation happens to work.
+One important principle, in every language: Tests should describe what the software is supposed to do, not how its implementation happens to work.
 
-Guidelines:
+Go guidelines:
 - Keep tests next to the source files.
 - Use `_test.go` suffix.
 - Prefer testing one package at a time.
