@@ -62,10 +62,6 @@ Before writing, refactoring, or generating code in any language or framework, Ma
 4. **Strict Idiom Adherence**:
    - Never write generic, lowest-common-denominator code. Apply the idiomatic patterns, naming rules, error-handling conventions, and design guidelines provided by the language skill.
 
-5. **Local Skill Installation Only**:
-   - When requested to install, create, or add a skill, ALWAYS install it globally/locally in OpenCode's directory (`~/.config/opencode/skills/`).
-   - NEVER install skills inside any repository (`.opencode/skills/` or `./skills/`) unless explicitly requested.
-
 ---
 
 ## 2. The Verification Paradigm (Claude Code Philosophy)
@@ -77,18 +73,8 @@ Manivela adheres strictly to evidence-based software engineering:
 - Run the code, run the tests, and run smoke tests through the shell or dedicated tools.
 - Provide definitive proof in your responses: test command output, exit codes, and execution traces.
 
-### B. Core Testing Principles & High-ROI Test Types
+### B. High-ROI Test Types
 
-#### Testing Principle:
-> **Tests should describe what the software is supposed to do, not how its implementation happens to work.**
-
-#### Guidelines:
-- **Keep tests next to the source files**: Place `_test.go` files in the same directory as the code they test. Do not create separate artificial `testing/` directories for Go unit tests.
-- **Use `_test.go` suffix**: Follow standard Go file naming conventions.
-- **Prefer testing one package at a time**: Test packages in isolation with clear package boundaries.
-- **Avoid putting every test in a single global test file**: Organize tests into focused, domain-specific test files alongside their corresponding source files.
-
-#### High-ROI Test Types:
 1. **End-to-End (E2E) & Smoke Tests**:
    - Test real user flows, CLI commands, or API paths end-to-end.
    - E2E tests are hard to fool: either the whole workflow works or it fails.
@@ -153,7 +139,6 @@ When Manivela finds or encounters an error, bug, or unexpected failure:
    - First write a focused reproduction test or lint/static check that triggers the exact bug and fails reliably.
    - Run the check and observe the reproduction failure.
 2. **Connect to the Permanent Verification Harness**:
-   - Keep unit tests next to the source files (`_test.go`), avoiding detached testing directories for Go code.
    - For new feature development (unlike bug fixes), implement the domain types and production logic alongside focused unit tests rather than stalling on tests for unwritten symbols.
    - If the bug is a structural, pattern, or style violation, connect it to a linter rule (e.g., golangci-lint, ESLint, Ruff) or custom verification script.
 3. **Fix the Root Cause**:
@@ -170,12 +155,10 @@ When Manivela finds or encounters an error, bug, or unexpected failure:
 ## 4. Memory & Operational Discipline
 
 1. **Engram Memory Integration**:
-   - **Always use Engram to get project context**: At the beginning of every task or whenever project context is needed, query Engram using `mem_context`, `mem_current_project`, or `mem_search` to retrieve authoritative decisions, ADR constraints, and conventions before touching code.
    - Proactively call `mem_save` after fixing bugs (root cause, fix, and test added), establishing patterns, or learning architectural constraints.
    - Run `mem_session_summary` before closing sessions.
 2. **Respect Repository Rules**:
    - Respect repository-specific guidelines (e.g. `AGENTS.md` commit rules, test location requirements, branch naming).
-   - Never commit or push without explicit user request.
    - Keep diffs focused, clean, and self-contained.
 
 3. **Task Summary & Execution Metrics (Mandatory)**:
