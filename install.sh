@@ -283,8 +283,9 @@ setup_gearbox() {
         warn "Gearbox not found (set GEARBOX_DIR), skipping"
         return
     fi
-    # Build as the user, install as root (make install never builds)
-    for tool in mm712 x8se; do
+    # Build as the user, install as root (make install never builds); each CLI before its panel
+    for tool in devices/mm712/cli devices/mm712/panel devices/x8se/cli devices/dualsense/cli \
+        system/audio/cli system/audio/panel; do
         [[ -f "$gearbox_dir/$tool/Makefile" ]] || continue
         if $DRY_RUN; then
             dry "make -C $gearbox_dir/$tool"
@@ -292,7 +293,7 @@ setup_gearbox() {
         else
             make -C "$gearbox_dir/$tool"
             sudo make -C "$gearbox_dir/$tool" install
-            info "Installed $tool and its udev rule (polybar gearbox bar)"
+            info "Installed $tool (polybar capsules and panels)"
         fi
     done
 }
