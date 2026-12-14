@@ -53,9 +53,12 @@ anthropic_icon="󰚩"
 
 anthropic_fetch() {
     local credentials=${CLAUDE_CREDENTIALS:-$HOME/.claude/.credentials.json}
-    local token response
-    token=$(jq -r '.claudeAiOauth.accessToken // empty' "$credentials" 2>/dev/null) || return 1
-    [[ -n "$token" ]] || return 1
+    local token expires response
+    token=$(jq -r '.claudeAiOauth.accessToken // empty' "$credentials" 2>/dev/null) || return 2
+    [[ -n "$token" ]] || return 2
+    # Only Claude Code refreshes the token; wait for it instead of backing off
+    expires=$(jq -r '.claudeAiOauth.expiresAt // 0' "$credentials" 2>/dev/null)
+    (( expires / 1000 > $(date +%s) )) || return 2
 
     # Header from stdin: a token in the arguments would show up in ps
     response=$(printf 'Authorization: Bearer %s\n' "$token" | curl -sS -m 10 \
@@ -92,20 +95,35 @@ fetch_usage() {
     (( $(file_age "$BACKOFF_FILE") < BACKOFF_SECONDS )) && return 1
     declare -F "${PROVIDER}_fetch" >/dev/null || return 1
 
-    local usage
+    local usage rc
     mkdir -p "$CACHE_DIR"
-    if usage=$("${PROVIDER}_fetch"); then
+    usage=$("${PROVIDER}_fetch")
+    rc=$?
+    if (( rc == 0 )); then
         printf '%s\n' "$usage" >"$CACHE_FILE"
         rm -f "$BACKOFF_FILE"
     else
-        # Rate limited or expired token: keep the old cache, retry later
-        touch "$BACKOFF_FILE"
+        # Rate limited: keep the old cache, retry later; rc 2 means no usable token yet
+        (( rc == 2 )) || touch "$BACKOFF_FILE"
         return 1
     fi
 }
 
+reset_secs() {
+    local at
+    at=$(jq -r --arg w "$1" '.[$w].resets_at // empty' "$CACHE_FILE" 2>/dev/null)
+    [[ -n "$at" ]] || return 1
+    echo $(( $(date -d "$at" +%s) - $(date +%s) ))
+}
+
 left_percent() {
-    jq -r --arg w "$1" '.[$w].left // empty' "$CACHE_FILE" 2>/dev/null
+    local left secs
+    left=$(jq -r --arg w "$1" '.[$w].left // empty' "$CACHE_FILE" 2>/dev/null)
+    # A window past its reset is full again, even if the cache predates it
+    if [[ -n "$left" ]] && secs=$(reset_secs "$1") && (( secs <= 0 )); then
+        left=100
+    fi
+    echo "$left"
 }
 
 level_color() {
@@ -118,16 +136,14 @@ level_color() {
     fi
 }
 
-# Time left until the window resets, compact: 26m, 13h, 2d
+# Time left until the window resets, compact: 26m, 13h05m, 2d
 reset_in() {
-    local at secs
-    at=$(jq -r --arg w "$1" '.[$w].resets_at // empty' "$CACHE_FILE" 2>/dev/null)
-    [[ -n "$at" ]] || return
-    secs=$(( $(date -d "$at" +%s) - $(date +%s) ))
+    local secs
+    secs=$(reset_secs "$1") && (( secs > 0 )) || return
     if (( secs < 3600 )); then
-        echo "$(( secs > 0 ? secs / 60 : 0 ))m"
+        echo "$(( secs / 60 ))m"
     elif (( secs < 86400 )); then
-        echo "$(( secs / 3600 ))h"
+        printf '%dh%02dm\n' $(( secs / 3600 )) $(( secs % 3600 / 60 ))
     else
         echo "$(( secs / 86400 ))d"
     fi
@@ -155,8 +171,7 @@ print_usage() {
     local out icon_color=$ICON_COLOR
     (( $(file_age "$CACHE_FILE") > CACHE_SECONDS * 3 )) && icon_color=$STALE_COLOR
     out="$(icon "$icon_color" "$provider_icon") $GAP$(value "$(level_color "$session")" "${session}%")$(countdown session)"
-    # The weekly limit only shows up when it is the tighter one
-    if [[ "$weekly" =~ ^[0-9]+$ ]] && (( weekly < session )); then
+    if [[ "$weekly" =~ ^[0-9]+$ ]]; then
         out+="$SEPARATOR$(value "$(level_color "$weekly")" "${weekly}% W")$(countdown weekly)"
     fi
     echo "$out"
