@@ -32,14 +32,14 @@ launch_main_bars() {
     if [ "$BAR_LAYOUT" == "vertical" ]; then
         launch_left_bar "$POLYBAR_VERTICAL_CONFIG" "$monitor" vbar- "$desktops"
         launch_polybar "$POLYBAR_VERTICAL_CONFIG" "$monitor" \
-            top-battery top-gearbox top-privacy top-claude top-banner top-volume top-music \
+            top-battery top-gearbox top-privacy top-ai-usage top-banner top-volume top-music \
             bottom-resources bottom-vpn bottom-tunnels bottom-wifi bottom-ethernet
 
         # visible bar edge 64 + 8 gap - window_gap
         bspc config -m "$monitor" left_padding 66
     else
         launch_polybar "$POLYBAR_CONFIG" "$monitor" \
-            thinkpad-bspwm thinkpad-gearbox thinkpad-privacy thinkpad-claude thinkpad-banner thinkpad-volume thinkpad-music thinkpad-clock \
+            thinkpad-bspwm thinkpad-gearbox thinkpad-privacy thinkpad-ai-usage thinkpad-banner thinkpad-volume thinkpad-music thinkpad-clock \
             thinkpad-left thinkpad-status thinkpad-vpn thinkpad-tunnels thinkpad-wifi thinkpad-ethernet
     fi
 }
