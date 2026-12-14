@@ -13,8 +13,9 @@
     height = (0, 200)
     # dunst < 1.7 (Ubuntu 22.04) ignores the four keys above: same place and width
     # Newer versions ignore this one with a warning
-    geometry = "248x5-490+4"
-    notification_limit = 5
+    geometry = "248x2-490+4"
+    notification_limit = 2
+    indicate_hidden = no
 
     font = Hack Nerd Font 10
     format = "<b>%s</b>\n%b"
