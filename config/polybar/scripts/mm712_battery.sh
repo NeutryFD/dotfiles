@@ -10,7 +10,7 @@
 # Usage:
 #   mm712_battery.sh           print once
 #   mm712_battery.sh --tail    print every REFRESH_SECONDS; SIGUSR1 refreshes now
-#   mm712_battery.sh --status  show the full mouse status in a rofi message box
+#   mm712_battery.sh --status  show the full mouse status in a notification
 # =============================================================================
 
 REFRESH_SECONDS=60
@@ -93,18 +93,20 @@ print_battery() {
     fi
 }
 
+notify_status() {
+    notify-send -a mouse -t 6000 -h string:x-dunst-stack-tag:mouse-battery "$1" "$2"
+}
+
 show_status() {
     local entry tool status
     for entry in $(installed_mice); do
         tool=${entry%%:*}
         if status=$("$tool" status --timeout-ms "${entry#*:}" 2>&1); then
-            rofi -e "${tool^^}
-${status}"
+            notify_status "${tool^^}" "$status"
             return
         fi
     done
-    rofi -e "No mouse answered
-${status:-mm712 and x8se are not installed}"
+    notify_status "No mouse answered" "${status:-mm712 and x8se are not installed}"
 }
 
 tail_battery() {
