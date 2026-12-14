@@ -64,3 +64,8 @@
     foreground = "#dfdfdf"
     frame_color = "#bd2c40"
     timeout = 0
+
+# Chrome (Calendar, Chat, Gmail): title only, never the message text
+[chrome]
+    appname = "Google Chrome"
+    format = "<b>%s</b>"
