@@ -87,7 +87,7 @@ print_battery() {
     fi
 
     if [[ "$charging" == "true" ]]; then
-        echo "$(icon "$CHARGE_COLOR" "󰍽󰂄") $(value "$CHARGE_COLOR" "${percent}%")"
+        echo "$(icon "$CHARGE_COLOR" "󰍽") $(value "$CHARGE_COLOR" "${percent}%") $(icon "$CHARGE_COLOR" "󰂄")"
     else
         echo "$(icon "$ICON_COLOR" "󰍽") $(value "$color" "${percent}%")"
     fi
