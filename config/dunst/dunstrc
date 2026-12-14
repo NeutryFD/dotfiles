@@ -5,7 +5,7 @@
 
 [global]
     # Top row, stacking down in the gap between the centre banner and the volume pill
-    # The volume pill starts 482px from the right edge: 490 leaves an 8px gap
+    # The volume pill starts 506px from the right edge: 514 leaves an 8px gap
     # 248px fits the 1920px gap (banner ends at 50%+214)
     origin = top-right
     offset = (700, 10)
@@ -13,7 +13,7 @@
     height = (0, 200)
     # dunst < 1.7 (Ubuntu 22.04) ignores the four keys above: same place and width
     # Newer versions ignore this one with a warning
-    geometry = "248x2-490+4"
+    geometry = "248x2-514+4"
     notification_limit = 2
     indicate_hidden = no
 
