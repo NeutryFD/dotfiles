@@ -135,3 +135,6 @@ clipmenud &
 
 # Notification daemon
 dunst -config "$HOME/.config/dunst/dunstrc" &
+
+# AirPods daemon (Pods): its unit waits for graphical-session.target, which bspwm never starts
+systemctl --user list-unit-files podsd.service &>/dev/null && systemctl --user start podsd.service
