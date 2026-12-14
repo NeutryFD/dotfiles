@@ -10,7 +10,6 @@
 # Usage:
 #   dualsense_battery.sh           print once
 #   dualsense_battery.sh --tail    print every REFRESH_SECONDS; SIGUSR1 refreshes now
-#   dualsense_battery.sh --status  show every controller in a rofi message box
 # =============================================================================
 
 REFRESH_SECONDS=10
@@ -68,21 +67,6 @@ print_battery() {
     echo "$(icon "$ICON_COLOR" "$GAMEPAD_ICON") $(value "$color" "${percent}%")"
 }
 
-show_status() {
-    local status
-    if ! command -v dualsense >/dev/null 2>&1; then
-        rofi -e "dualsense is not installed"
-        return
-    fi
-    if status=$(dualsense status 2>&1); then
-        rofi -e "DUALSENSE
-${status}"
-    else
-        rofi -e "No controller connected
-${status}"
-    fi
-}
-
 tail_battery() {
     trap 'kill "$sleep_pid" 2>/dev/null' USR1
     while true; do
@@ -95,6 +79,5 @@ tail_battery() {
 
 case "${1:-}" in
     --tail)   tail_battery ;;
-    --status) show_status ;;
     *)        print_battery ;;
 esac
