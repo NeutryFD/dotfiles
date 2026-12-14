@@ -12,9 +12,6 @@ super + @space
 super + shift + n
 	bspc rule -a \* -o state=floating sticky=on layer=above rectangle=720x500+600+340 && ghostty --font-size=$\{GHOSTTY_SLOT_FONT_SIZE:-15\} -e python3 ~/slots/terminal-slotmachine/app.py
 
-super + @space
-	rofi -show run
-
 super + alt + Return
 	$\{GHOSTTY_CMD:-ghostty\} -e tmux
 
