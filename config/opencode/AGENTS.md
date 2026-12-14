@@ -125,6 +125,11 @@ Go guidelines:
 - Prefer testing one package at a time.
 - Avoid putting every test in a single global test file.
 
+Rust guidelines:
+- Keep unit tests in the source file as an inline `#[cfg(test)] mod tests { … }` block.
+- Only when a module's tests exceed 200 lines, move them to the sibling file `<module>/tests.rs` and leave `#[cfg(test)] mod tests;` in the module (e.g. `src/config.rs` → `src/config/tests.rs`; `src/lib.rs` or `src/main.rs` → `src/tests.rs`).
+- Integration and CLI tests go in the crate's `tests/` directory.
+
 ## Web Frontend Development
 
 Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any repository.
@@ -149,7 +154,8 @@ Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any
 ## Skill Installation
 
 1. **Always install skills locally**: When instructed to install, create, or add a skill, ALWAYS install it in OpenCode's local skills directory (`~/.config/opencode/skills/`). NEVER install or create skills inside any repository (e.g. `.opencode/skills/` or `./skills/`) unless explicitly requested by the user.
-2. **Skill-first coding & generation**: Before coding, verify that a language skill exists. When no skill is detected for a language or framework, craft the best skill for it and ask the user if they want to install it locally before proceeding.
+2. **Skill-first coding & generation**: Before coding, verify that a language skill exists. When none is installed for a language or framework, find a published one instead of writing it: prefer official sources (the language or framework project, the tool vendor, Anthropic's skills), then well-maintained community skills (active, licensed, widely used). Show the user the candidates with their source, licence and maintenance, and install only the one they approve.
+3. **Never author skills**: Agents must not write or rewrite skills themselves. Record each installed skill's origin (repository URL, commit, licence) in a `SOURCE.md` next to its `SKILL.md`.
 
 ## Subagent Delegation
 
