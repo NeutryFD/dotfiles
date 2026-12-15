@@ -11,6 +11,9 @@ DP_PORT="DisplayPort-0"
 DISPLAY_DP=$DP_PORT
 DISPLAY_HDMI=$HDMI_PORT
 
+# winit derives ~1.7x from the laptop panel's size in mm; match polybar's dpi = 96 for the gearbox panels
+export WINIT_X11_SCALE_FACTOR=1
+
 POLYBAR_CONFIG="$HOME/.config/dotfiles-host/polybar/thinkpad.conf"
 POLYBAR_VERTICAL_CONFIG="$HOME/.config/dotfiles-host/polybar/thinkpad-vertical.conf"
 
