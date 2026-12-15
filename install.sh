@@ -29,6 +29,33 @@ warn()  { echo -e "${YELLOW}[!]${NC} $1"; }
 error() { echo -e "${RED}[-]${NC} $1"; }
 dry()   { echo -e "${CYAN}[dry-run]${NC} $1"; }
 
+# Offer a fast-forward pull when <dir> is behind origin/main; returns 0 only if it pulled
+#   offer_pull <dir> <name>
+offer_pull() {
+    local dir=$1 name=$2 behind reply
+    if ! git -C "$dir" fetch --quiet origin main 2>/dev/null; then
+        warn "$name: could not fetch origin/main, using the local checkout"
+        return 1
+    fi
+    behind=$(git -C "$dir" rev-list --count HEAD..origin/main)
+    if (( behind == 0 )); then
+        info "$name is up to date with origin/main"
+        return 1
+    fi
+    read -rp "$name is $behind commit(s) behind origin/main. Pull before continuing? [y/N] " reply || reply=""
+    [[ "$reply" =~ ^[Yy]$ ]] || { warn "$name: continuing with the local checkout"; return 1; }
+    if $DRY_RUN; then
+        dry "git -C $dir pull --ff-only origin main"
+        return 1
+    fi
+    if git -C "$dir" pull --ff-only --quiet origin main; then
+        info "$name updated to $(git -C "$dir" log -1 --format=%h)"
+        return 0
+    fi
+    warn "$name: pull failed (local changes or diverged), continuing with the local checkout"
+    return 1
+}
+
 # Create parent directory and symlink (file or directory -> target)
 #   link_config <repo_relative_path> <destination>
 # A real directory at <destination> is moved aside to <destination>.bak-<timestamp>
@@ -285,6 +312,8 @@ setup_gearbox() {
             return
         fi
         git clone "$gearbox_repo" "$gearbox_dir" || { warn "Gearbox clone failed, skipping"; return; }
+    else
+        offer_pull "$gearbox_dir" gearbox || true
     fi
     # Build as the user, install as root (make install never builds); each CLI before its panel
     for tool in devices/mm712/cli devices/mm712/panel devices/x8se/cli devices/dualsense/cli \
@@ -582,7 +611,7 @@ run_module() {
 }
 
 main() {
-    local selected_modules=()
+    local selected_modules=() args=("$@")
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -606,6 +635,11 @@ main() {
     echo "  repo: ${REPO_DIR}"
     $DRY_RUN && echo -e "  ${CYAN}** DRY-RUN MODE **${NC}"
     echo -e "${NC}"
+
+    # The pull may change this script, so run the new version; the env var stops a second offer
+    if [[ -z "${DOTFILES_PULLED:-}" ]] && offer_pull "$REPO_DIR" dotfiles; then
+        DOTFILES_PULLED=1 exec "$REPO_DIR/install.sh" "${args[@]}"
+    fi
 
     if [[ ${#selected_modules[@]} -gt 0 ]]; then
         for mod in "${selected_modules[@]}"; do
