@@ -272,16 +272,19 @@ setup_polybar() {
 
 setup_gearbox() {
     echo -e "\n${YELLOW}--- Gearbox (device tools) ---${NC}"
-    local gearbox_dir="${GEARBOX_DIR:-}" dir tool
-    if [[ -z "$gearbox_dir" ]]; then
-        for dir in "$HOME/gearbox" "$HOME/Documents/gearbox"; do
-            [[ -d "$dir" ]] && gearbox_dir=$dir && break
-        done
-    fi
+    local gearbox_dir="${GEARBOX_DIR:-$HOME/gearbox}" gearbox_repo="git@github.com:NeutryFD/gearbox.git" tool reply
     install_packages jq cargo:rust make
-    if [[ -z "$gearbox_dir" || ! -d "$gearbox_dir" ]]; then
-        warn "Gearbox not found (set GEARBOX_DIR), skipping"
-        return
+    if [[ ! -d "$gearbox_dir" ]]; then
+        read -rp "Gearbox not found in $gearbox_dir. Clone $gearbox_repo? [y/N] " reply || reply=""
+        if [[ ! "$reply" =~ ^[Yy]$ ]]; then
+            warn "Gearbox not found (set GEARBOX_DIR), skipping"
+            return
+        fi
+        if $DRY_RUN; then
+            dry "git clone $gearbox_repo $gearbox_dir"
+            return
+        fi
+        git clone "$gearbox_repo" "$gearbox_dir" || { warn "Gearbox clone failed, skipping"; return; }
     fi
     # Build as the user, install as root (make install never builds); each CLI before its panel
     for tool in devices/mm712/cli devices/mm712/panel devices/x8se/cli devices/dualsense/cli \
