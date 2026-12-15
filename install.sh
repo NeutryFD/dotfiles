@@ -299,6 +299,32 @@ setup_gearbox() {
             info "Installed $tool (polybar capsules and panels)"
         fi
     done
+    install_pods
+}
+
+# AirPods daemon for the audio tool: https://github.com/superultrainc/pods (user install, not root)
+install_pods() {
+    local installer_url="https://github.com/superultrainc/pods/releases/latest/download/install.sh" glibc tmp
+    if command -v pods &>/dev/null || [[ -x "$HOME/.local/bin/pods" ]]; then
+        info "Pods already installed"
+        return
+    fi
+    glibc=$(ldd --version 2>/dev/null | head -1 | awk '{print $NF}')
+    if [[ "$(printf '%s\n' 2.39 "$glibc" | sort -V | head -1)" != 2.39 ]]; then
+        warn "Pods needs glibc 2.39 or newer (found ${glibc:-unknown}), skipping: no AirPods controls"
+        return
+    fi
+    if $DRY_RUN; then
+        dry "curl -fsSL $installer_url -o <tmp> && sh <tmp>"
+        return
+    fi
+    tmp=$(mktemp) || return
+    if curl -fsSL "$installer_url" -o "$tmp" && sh "$tmp"; then
+        info "Installed Pods (podsd.service, started from bspwmrc)"
+    else
+        warn "Pods install failed; AirPods controls stay unavailable"
+    fi
+    rm -f "$tmp"
 }
 
 setup_clipmenu() {
