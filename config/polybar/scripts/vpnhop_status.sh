@@ -3,7 +3,6 @@
 # =============================================================================
 # VPN Status Script for Polybar
 # One capsule for vpnhop: active VPNs, then their sshuttle tunnels
-# Falls back to vpn-nmcli.sh when vpnhop or jq is missing
 #
 # Usage:
 #   vpnhop_status.sh    print once
@@ -39,7 +38,8 @@ names() {
 
 if ! command -v vpnhop >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1 \
     || ! json=$(vpnhop status --json 2>/dev/null); then
-    exec "$SCRIPT_DIR/vpn-nmcli.sh" --icons
+    echo "%{F$DIM_COLOR}$VPN_ICON%{O6} off%{F-}"
+    exit 0
 fi
 
 mapfile -t vpns < <(jq -r '
