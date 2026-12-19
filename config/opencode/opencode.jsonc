@@ -36,6 +36,8 @@
     }
   },
   "model": "claude-agent/opus",
+  // Staged with ~/sopen/plugin/scripts/stage.sh; re-run it after updating sopen
+  "plugins": ["{env:HOME}/.local/share/sopen/plugin"],
   "agents": {
     // Opus fallback for the local qwen subagent
     "explore": {
