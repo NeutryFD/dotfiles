@@ -10,6 +10,7 @@
 # Usage:
 #   mm712_battery.sh           print once
 #   mm712_battery.sh --tail    print every REFRESH_SECONDS; SIGUSR1 refreshes now
+#   mm712_battery.sh --panel   open the settings panel of the first mouse whose dongle is plugged in
 # =============================================================================
 
 REFRESH_SECONDS=60
@@ -92,6 +93,16 @@ print_battery() {
     fi
 }
 
+open_panel() {
+    local entry cli
+    for entry in $(installed_mice); do
+        cli=${entry%%:*}
+        if "$cli" devices >/dev/null 2>&1 && command -v "$cli-panel" >/dev/null 2>&1; then
+            exec "$cli-panel"
+        fi
+    done
+}
+
 tail_battery() {
     trap 'kill "$sleep_pid" 2>/dev/null' USR1
     while true; do
@@ -104,5 +115,6 @@ tail_battery() {
 
 case "${1:-}" in
     --tail)   tail_battery ;;
+    --panel)  open_panel ;;
     *)        print_battery ;;
 esac
