@@ -110,6 +110,8 @@ bspc config pointer_follows_monitor true
 # Device panels from the gearbox repo float under their polybar capsule
 bspc rule -r mm712-panel
 bspc rule -a mm712-panel state=floating sticky=on focus=on
+bspc rule -r x8se-panel
+bspc rule -a x8se-panel state=floating sticky=on focus=on
 bspc rule -r audio-panel
 bspc rule -a audio-panel state=floating sticky=on focus=on
 bspc rule -r vpnhop-panel
