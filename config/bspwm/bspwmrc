@@ -146,5 +146,12 @@ clipmenud &
 # Notification daemon
 dunst -config "$HOME/.config/dunst/dunstrc" &
 
+# Polkit agent: password prompts for D-Bus actions such as vpnhop-panel starting a VPN
+for agent in /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1; do
+    [ -x "$agent" ] || continue
+    pgrep -f polkit-gnome-authentication-agent-1 > /dev/null || { "$agent" & }
+    break
+done
+
 # AirPods daemon (Pods): its unit waits for graphical-session.target, which bspwm never starts
 systemctl --user list-unit-files podsd.service &>/dev/null && systemctl --user start podsd.service
