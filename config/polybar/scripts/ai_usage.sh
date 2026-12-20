@@ -3,16 +3,19 @@
 # =============================================================================
 # AI Usage Script for Polybar
 # Remaining share of an AI subscription's session and weekly limits, with the time to each reset
-# Providers: anthropic (Claude, OAuth token Claude Code stores in ~/.claude/.credentials.json)
+# Providers: anthropic (Claude, OAuth token Claude Code stores in <config dir>/.credentials.json)
 # Tokens are only sent to the provider's API; responses are cached
 # Fonts T8 (icon) and T7 (bold percentage) are defined in the ai-usage bars
 #
 # AI_USAGE_PROVIDER picks the provider (default anthropic)
 # AI_USAGE_INTERVAL sets how often, in seconds, the limits are fetched (default 300, minimum 60)
+# AI_USAGE_ACCOUNTS lists label=config-dir pairs, e.g. "P=$HOME/.claude T=$HOME/.claude-team"
+#   (default: $HOME/.claude without a label); the shown account persists across restarts
 #
 # Usage:
 #   ai_usage.sh           print once
-#   ai_usage.sh --tail    print every REFRESH_SECONDS; SIGUSR1 fetches the limits now
+#   ai_usage.sh --tail    print every REFRESH_SECONDS; SIGUSR1 fetches the limits now,
+#                         SIGUSR2 switches to the next account
 # =============================================================================
 
 PROVIDER=${AI_USAGE_PROVIDER:-anthropic}
@@ -26,8 +29,8 @@ LOW_THRESHOLD=20
 MID_THRESHOLD=50
 
 CACHE_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/ai-usage
-CACHE_FILE=$CACHE_DIR/$PROVIDER.json
-BACKOFF_FILE=$CACHE_DIR/$PROVIDER.backoff
+ACCOUNT_FILE=$CACHE_DIR/$PROVIDER.account
+read -ra ACCOUNTS <<<"${AI_USAGE_ACCOUNTS:-=$HOME/.claude}"
 
 source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/colors.sh"
 
@@ -54,7 +57,7 @@ NO_TOKEN_LABEL="sin sesión"
 anthropic_icon="󰚩"
 
 anthropic_fetch() {
-    local credentials=${CLAUDE_CREDENTIALS:-$HOME/.claude/.credentials.json}
+    local credentials=$ACCOUNT_DIR/.credentials.json
     local token expires response
     token=$(jq -r '.claudeAiOauth.accessToken // empty' "$credentials" 2>/dev/null) || return 2
     [[ -n "$token" ]] || return 2
@@ -72,6 +75,26 @@ anthropic_fetch() {
         def window: {left: (100 - .utilization | floor), resets_at};
         {session: (.five_hour | window), weekly: (.seven_day | if . then window else null end)}
     ' <<<"$response" 2>/dev/null
+}
+
+# =============================================================================
+# ACCOUNTS
+# =============================================================================
+load_account() {
+    local index
+    index=$(cat "$ACCOUNT_FILE" 2>/dev/null)
+    [[ "$index" =~ ^[0-9]+$ ]] && (( index < ${#ACCOUNTS[@]} )) || index=0
+    ACCOUNT_INDEX=$index
+    ACCOUNT_LABEL=${ACCOUNTS[index]%%=*}
+    ACCOUNT_DIR=${ACCOUNTS[index]#*=}
+    CACHE_FILE=$CACHE_DIR/$PROVIDER${ACCOUNT_LABEL:+-$ACCOUNT_LABEL}.json
+    BACKOFF_FILE=$CACHE_DIR/$PROVIDER${ACCOUNT_LABEL:+-$ACCOUNT_LABEL}.backoff
+}
+
+next_account() {
+    mkdir -p "$CACHE_DIR"
+    echo $(( (ACCOUNT_INDEX + 1) % ${#ACCOUNTS[@]} )) >"$ACCOUNT_FILE"
+    load_account
 }
 
 # =============================================================================
@@ -161,7 +184,7 @@ countdown() {
 print_usage() {
     fetch_usage
 
-    local provider_icon="${PROVIDER}_icon" session weekly
+    local provider_icon="${PROVIDER}_icon" session weekly label
     provider_icon=${!provider_icon:-󰚩}
     session=$(left_percent session)
     weekly=$(left_percent weekly)
@@ -172,13 +195,15 @@ print_usage() {
     fi
     if [[ ! "$session" =~ ^[0-9]+$ ]]; then
         icon "$STALE_COLOR" "$provider_icon"
+        [[ -n "$ACCOUNT_LABEL" ]] && printf '%%{O6}%s' "$(value "$STALE_COLOR" "$ACCOUNT_LABEL")"
         echo
         return
     fi
 
     local out icon_color=$ICON_COLOR
     (( $(file_age "$CACHE_FILE") > CACHE_SECONDS * 3 )) && icon_color=$STALE_COLOR
-    out="$(icon "$icon_color" "$provider_icon") $GAP$(value "$(level_color "$session")" "${session}%")$(countdown session)"
+    [[ -n "$ACCOUNT_LABEL" ]] && label="%{O6}$(value "$icon_color" "$ACCOUNT_LABEL")"
+    out="$(icon "$icon_color" "$provider_icon")$label $GAP$(value "$(level_color "$session")" "${session}%")$(countdown session)"
     if [[ "$weekly" =~ ^[0-9]+$ ]]; then
         out+="$SEPARATOR$(value "$(level_color "$weekly")" "${weekly}% W")$(countdown weekly)"
     fi
@@ -187,6 +212,7 @@ print_usage() {
 
 tail_usage() {
     trap 'FORCE=1; kill "$sleep_pid" 2>/dev/null' USR1
+    trap 'next_account; kill "$sleep_pid" 2>/dev/null' USR2
     while true; do
         print_usage
         FORCE=0
@@ -195,6 +221,8 @@ tail_usage() {
         wait "$sleep_pid"
     done
 }
+
+load_account
 
 case "${1:-}" in
     --tail)   tail_usage ;;
