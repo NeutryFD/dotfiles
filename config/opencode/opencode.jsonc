@@ -1,6 +1,43 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "providers": {
+    // One model per Claude account: Team uses the default ~/.claude, Pro ~/.claude-pro (alias claude-pro)
+    // configDir "~/.claude" would read ~/.claude/.claude.json instead of ~/.claude.json, so Team sets none
+    // Versions are pinned so the names stay true; bump both when a new model ships
+    "claude-agent": {
+      "models": {
+        "opus": {
+          "modelID": "claude-opus-5-5",
+          "name": "Opus 5.5 (Pro)",
+          "settings": { "configDir": "~/.claude-pro" }
+        },
+        "sonnet": {
+          "modelID": "claude-sonnet-5-5",
+          "name": "Sonnet 5.5 (Pro)",
+          "settings": { "configDir": "~/.claude-pro" }
+        },
+        "opus-team": {
+          "modelID": "claude-opus-5-5",
+          "name": "Opus 5.5 (Team)"
+        },
+        "sonnet-team": {
+          "modelID": "claude-sonnet-5-5",
+          "name": "Sonnet 5.5 (Team)"
+        },
+        // Hidden: only the models named with their account are offered
+        "fable": { "disabled": true },
+        "haiku": { "disabled": true },
+        "claude-fable-5": { "disabled": true },
+        "claude-fable-5-2": { "disabled": true },
+        "claude-haiku-4-5-20251001": { "disabled": true },
+        "claude-opus-4-6": { "disabled": true },
+        "claude-opus-4-7": { "disabled": true },
+        "claude-opus-4-8": { "disabled": true },
+        "claude-opus-5": { "disabled": true },
+        "claude-sonnet-4-6": { "disabled": true },
+        "claude-sonnet-5": { "disabled": true }
+      }
+    },
     "google-vertex": {
       "settings": {
         "project": "{file:~/.config/opencode/secrets/vertex-project}",
@@ -35,13 +72,13 @@
       }
     }
   },
-  "model": "claude-agent/opus",
+  "model": "claude-agent/opus-team",
   // Staged with ~/sopen/plugin/scripts/stage.sh; re-run it after updating sopen
   "plugins": ["{env:HOME}/.local/share/sopen/plugin"],
   "agents": {
     // Opus fallback for the local qwen subagent
     "explore": {
-      "model": "claude-agent/opus"
+      "model": "claude-agent/opus-team"
     }
   },
   "mcp": {
