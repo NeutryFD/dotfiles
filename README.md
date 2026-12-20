@@ -19,6 +19,7 @@ dotfiles/
 |------|-------------|
 | [bspwm](https://github.com/baskerville/bspwm) | Tiling window manager |
 | [sxhkd](https://github.com/baskerville/sxhkd) | Hotkey daemon |
+| [kanata](https://github.com/jtroo/kanata) | Keyboard remapper (Super+Z mouse mode) |
 | [Picom](https://github.com/yshui/picom) | Compositor (transparency) |
 | [Polybar](https://github.com/polybar/polybar) | Status bar |
 | [Rofi](https://github.com/davatorium/rofi) | App launcher |
