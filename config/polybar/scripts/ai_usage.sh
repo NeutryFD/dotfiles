@@ -42,6 +42,8 @@ COUNTDOWN_COLOR=$COLOR_MUTED
 GAP="%{O8}"
 SEPARATOR="%{O6}%{T7}%{F$SEPARATOR_COLOR}│%{F-}%{T-}%{O6}"
 FORCE=0
+NO_TOKEN=0
+NO_TOKEN_LABEL="sin sesión"
 
 # =============================================================================
 # PROVIDERS
@@ -89,6 +91,7 @@ file_age() {
 }
 
 fetch_usage() {
+    NO_TOKEN=0
     local max_age=$CACHE_SECONDS
     (( FORCE )) && max_age=$FORCE_MIN_SECONDS
     (( $(file_age "$CACHE_FILE") < max_age )) && return 0
@@ -104,7 +107,7 @@ fetch_usage() {
         rm -f "$BACKOFF_FILE"
     else
         # Rate limited: keep the old cache, retry later; rc 2 means no usable token yet
-        (( rc == 2 )) || touch "$BACKOFF_FILE"
+        if (( rc == 2 )); then NO_TOKEN=1; else touch "$BACKOFF_FILE"; fi
         return 1
     fi
 }
@@ -162,6 +165,11 @@ print_usage() {
     provider_icon=${!provider_icon:-󰚩}
     session=$(left_percent session)
     weekly=$(left_percent weekly)
+    # Stale numbers would look current, e.g. a session past its reset reads 100%
+    if (( NO_TOKEN )); then
+        echo "$(icon "$STALE_COLOR" "$provider_icon") $GAP$(value "$STALE_COLOR" "$NO_TOKEN_LABEL")"
+        return
+    fi
     if [[ ! "$session" =~ ^[0-9]+$ ]]; then
         icon "$STALE_COLOR" "$provider_icon"
         echo
