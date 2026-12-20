@@ -190,7 +190,8 @@ print_usage() {
     weekly=$(left_percent weekly)
     # Stale numbers would look current, e.g. a session past its reset reads 100%
     if (( NO_TOKEN )); then
-        echo "$(icon "$STALE_COLOR" "$provider_icon") $GAP$(value "$STALE_COLOR" "$NO_TOKEN_LABEL")"
+        [[ -n "$ACCOUNT_LABEL" ]] && label="%{O6}$(value "$STALE_COLOR" "$ACCOUNT_LABEL")"
+        echo "$(icon "$STALE_COLOR" "$provider_icon")$label $GAP$(value "$STALE_COLOR" "$NO_TOKEN_LABEL")"
         return
     fi
     if [[ ! "$session" =~ ^[0-9]+$ ]]; then
