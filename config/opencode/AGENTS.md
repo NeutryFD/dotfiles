@@ -84,6 +84,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 4. **Merge method**: Use a merge commit unless the user explicitly requests another method.
 5. **Merge message**: Preserve GitHub's default merge commit message, including the pull request number and source branch. Do not replace it with a custom title such as `merge: <branch>`.
 6. **Verify**: After merging, verify that the resulting merge commit message includes the pull request number.
+7. **Small pull requests**: Open several small, focused pull requests instead of one large one: one branch and pull request per independent change (for example per component, fix or docs change). Plan the split before committing, and propose it to the user when a change set grows beyond a single concern.
 
 ## Cluster Changes
 
