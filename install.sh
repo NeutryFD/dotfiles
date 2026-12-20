@@ -227,6 +227,38 @@ setup_bspwm() {
     # Monitor and polybar layout comes from ~/.config/dotfiles-host (host module)
 }
 
+setup_kanata() {
+    echo -e "\n${YELLOW}--- kanata ---${NC}"
+    local host
+    host="$(detect_host)"
+    which kanata &>/dev/null || warn "kanata not found: install it from AUR with yay -S kanata-bin"
+    # uinput access: https://github.com/jtroo/kanata/blob/main/docs/setup-linux.md
+    if $DRY_RUN; then
+        dry "sudo groupadd -f uinput"
+        dry "sudo usermod -aG input,uinput $USER"
+        dry "sudo install -Dm644 $REPO_DIR/config/kanata/99-uinput.rules /etc/udev/rules.d/99-uinput.rules"
+        dry "echo uinput | sudo tee /etc/modules-load.d/uinput.conf"
+    else
+        sudo groupadd -f uinput
+        sudo usermod -aG input,uinput "$USER"
+        sudo install -Dm644 "$REPO_DIR/config/kanata/99-uinput.rules" /etc/udev/rules.d/99-uinput.rules
+        echo uinput | sudo tee /etc/modules-load.d/uinput.conf >/dev/null
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger
+    fi
+    # The host file picks the keyboard and includes layers.kbd from the same directory
+    link_config "hosts/$host/kanata.kbd" "$HOME/.config/kanata/kanata.kbd"
+    link_config "config/kanata/layers.kbd" "$HOME/.config/kanata/layers.kbd"
+    link_config "config/kanata/kanata.service" "$HOME/.config/systemd/user/kanata.service"
+    if $DRY_RUN; then
+        dry "systemctl --user enable kanata"
+    else
+        systemctl --user daemon-reload
+        systemctl --user enable kanata
+        info "Enabled kanata.service (log out and back in so the input/uinput groups apply)"
+    fi
+}
+
 setup_ghostty() {
     echo -e "\n${YELLOW}--- Ghostty ---${NC}"
     install_packages ghostty
@@ -566,7 +598,7 @@ setup_vpn() {
 # --- Main ------------------------------------------------------
 
 # All available modules in default install order
-ALL_MODULES=(host git zsh fzf bspwm sxhkd clipmenu dunst polybar gearbox picom ghostty kitty nvim rofi tmux lazygit vpn opencode herdr betterlockscreen)
+ALL_MODULES=(host git zsh fzf bspwm sxhkd kanata clipmenu dunst polybar gearbox picom ghostty kitty nvim rofi tmux lazygit vpn opencode herdr betterlockscreen)
 
 usage() {
     echo "Usage: $0 [--dry-run] [--only <module>[,<module>...]]"
@@ -591,6 +623,7 @@ run_module() {
         fzf)             setup_fzf ;;
         bspwm)           setup_bspwm ;;
         sxhkd)           setup_sxhkd ;;
+        kanata)          setup_kanata ;;
         clipmenu)        setup_clipmenu ;;
         dunst)           setup_dunst ;;
         polybar)         setup_polybar ;;
