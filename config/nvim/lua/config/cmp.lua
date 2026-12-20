@@ -33,7 +33,7 @@ cmp.setup({
 
   sources = cmp.config.sources({
     { name = 'nvim_lsp' },
-    { name = 'luasnip' }, -- Para snippets
+    { name = 'luasnip' }, -- For snippets
     { name = 'buffer' },
     { name = 'path' },
   })

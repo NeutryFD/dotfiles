@@ -20,7 +20,7 @@ source "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/colors.sh"
 render() {
     case "$1" in
         "") echo "%{F${COLOR_SUBTLE}}${OFF_ICON}%{F-}" ;;
-        raton|super-raton|lento) echo "%{F${COLOR_OK}}${ON_ICON}%{F-}" ;;
+        mouse|super-mouse|slow) echo "%{F${COLOR_OK}}${ON_ICON}%{F-}" ;;
         *) echo "%{F${COLOR_ICON}}${OFF_ICON}%{F-}" ;;
     esac
 }

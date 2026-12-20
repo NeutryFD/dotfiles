@@ -46,7 +46,7 @@ GAP="%{O8}"
 SEPARATOR="%{O6}%{T7}%{F$SEPARATOR_COLOR}│%{F-}%{T-}%{O6}"
 FORCE=0
 NO_TOKEN=0
-NO_TOKEN_LABEL="sin sesión"
+NO_TOKEN_LABEL="signed out"
 
 # =============================================================================
 # PROVIDERS

@@ -7,10 +7,10 @@
 
 (defalias
   sup (multi lmet (layer-while-held super))
-  supr (multi lmet (layer-while-held super-raton))
-  raton (layer-switch raton)
+  supm (multi lmet (layer-while-held super-mouse))
+  mouse (layer-switch mouse)
   base (layer-switch base)
-  lento (layer-while-held lento)
+  slow (layer-while-held slow)
   mu (movemouse-accel-up 2 600 1 5)
   ml (movemouse-accel-left 2 600 1 5)
   md (movemouse-accel-down 2 600 1 5)
@@ -31,27 +31,27 @@
 )
 
 (deflayer super
-  _ @raton _
+  _ @mouse _
   _ _ _ _
   _ _ _ _
   _ _ _ _ _
 )
 
-(deflayer raton
-  @supr _ @lento
+(deflayer mouse
+  @supm _ @slow
   @ml @md @mu @mr
   @ml @md @mu @mr
   mlft mrgt mmid @wu @wd
 )
 
-(deflayer super-raton
+(deflayer super-mouse
   _ @base _
   _ _ _ _
   _ _ _ _
   _ _ _ _ _
 )
 
-(deflayer lento
+(deflayer slow
   _ _ _
   @sl @sd @su @sr
   @sl @sd @su @sr
