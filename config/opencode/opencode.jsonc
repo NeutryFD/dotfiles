@@ -68,6 +68,24 @@
             "input": 131072,
             "output": 8192
           }
+        },
+        // Same port: only the model started with `llms start --model glimmer` answers
+        "muse-glimmer-1.5": {
+          "name": "Muse Glimmer 1.5 30B UD-Q3_K_XL",
+          "modelID": "muse-glimmer-1.5",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "limit": {
+            "context": 131072,
+            "input": 131072,
+            "output": 16384
+          }
         }
       }
     }
