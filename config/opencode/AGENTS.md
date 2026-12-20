@@ -152,6 +152,13 @@ Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any
 11. **Accessibility**: Semantic landmarks, keyboard operation, visible focus, `aria-current` for navigation, and states conveyed by text, not only colour.
 12. **Formatting**: Prettier for TypeScript and Svelte files on every edit; TypeScript in `strict` mode.
 
+## Ansible
+
+1. **Official documentation first**: Before implementing anything new in Ansible (roles, collections, playbooks, inventories, modules, Galaxy publishing), research how to implement it in the official documentation and follow what it recommends; cite the pages used:
+   - Ansible: https://devdocs.io/ansible/ (mirror of https://docs.ansible.com/ansible/latest/)
+   - Galaxy NG: https://docs.ansible.com/projects/galaxy-ng/en/latest/community/userguide.html
+2. **Check the installed version**: Confirm the feature exists in the project's `ansible-core` version before using it.
+
 ## Skill Installation
 
 1. **Always install skills locally**: When instructed to install, create, or add a skill, ALWAYS install it in OpenCode's local skills directory (`~/.config/opencode/skills/`). NEVER install or create skills inside any repository (e.g. `.opencode/skills/` or `./skills/`) unless explicitly requested by the user.
