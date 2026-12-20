@@ -227,11 +227,41 @@ setup_bspwm() {
     # Monitor and polybar layout comes from ~/.config/dotfiles-host (host module)
 }
 
+# Ubuntu has no kanata package: pinned upstream release, checked against its published sha256
+KANATA_VERSION="v1.13.0"
+KANATA_SHA256="8b8ac0345bf2d4376b41366e4aa6b93dee6ff3af0d98f7a0848941440ecde6ef"
+
+install_kanata_release() {
+    local url="https://github.com/jtroo/kanata/releases/download/$KANATA_VERSION/linux-binaries-x64.zip" tmp
+    install_packages unzip
+    if $DRY_RUN; then
+        dry "curl -fsSL $url, check sha256 $KANATA_SHA256"
+        dry "sudo install -m755 kanata_linux_x64 /usr/local/bin/kanata"
+        return
+    fi
+    tmp="$(mktemp -d)"
+    if curl -fsSL -o "$tmp/kanata.zip" "$url" \
+        && echo "$KANATA_SHA256  $tmp/kanata.zip" | sha256sum -c --quiet \
+        && unzip -q "$tmp/kanata.zip" kanata_linux_x64 -d "$tmp"; then
+        sudo install -m755 "$tmp/kanata_linux_x64" /usr/local/bin/kanata
+        info "Installed kanata $KANATA_VERSION to /usr/local/bin"
+    else
+        error "Could not install kanata $KANATA_VERSION"
+    fi
+    rm -rf "$tmp"
+}
+
 setup_kanata() {
     echo -e "\n${YELLOW}--- kanata ---${NC}"
     local host
     host="$(detect_host)"
-    which kanata &>/dev/null || warn "kanata not found: install it from AUR with yay -S kanata-bin"
+    if ! which kanata &>/dev/null; then
+        if [[ "$(get_package_mgmt)" == "ubuntu" ]]; then
+            install_kanata_release
+        else
+            warn "kanata not found: install it from AUR with yay -S kanata-bin"
+        fi
+    fi
     # uinput access: https://github.com/jtroo/kanata/blob/main/docs/setup-linux.md
     if $DRY_RUN; then
         dry "sudo groupadd -f uinput"
