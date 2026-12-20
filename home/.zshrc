@@ -108,7 +108,7 @@ alias vimdiff="nvim -d"
 # System
 alias master="sudo /usr/local/bin/reconnect-mm712.sh"
 alias mountvault="sudo mount -t nfs 192.168.10.130:/vault-media /NFS-Vault"
-alias claude-team='CLAUDE_CONFIG_DIR=$HOME/.claude-team claude'
+alias claude-pro='CLAUDE_CONFIG_DIR=$HOME/.claude-pro claude'
 alias wake-arch='wakeonlan -i 192.168.10.255 "$(<~/.secrets/arch.mac)"'
 
 # Tmux
