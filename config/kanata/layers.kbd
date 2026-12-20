@@ -1,0 +1,59 @@
+(defsrc
+  lmet z f
+  h j k l
+  left down up rght
+  spc ret m u d
+)
+
+(defalias
+  sup (multi lmet (layer-while-held super))
+  supr (multi lmet (layer-while-held super-raton))
+  raton (layer-switch raton)
+  base (layer-switch base)
+  lento (layer-while-held lento)
+  mu (movemouse-accel-up 2 600 1 5)
+  ml (movemouse-accel-left 2 600 1 5)
+  md (movemouse-accel-down 2 600 1 5)
+  mr (movemouse-accel-right 2 600 1 5)
+  su (movemouse-up 8 1)
+  sl (movemouse-left 8 1)
+  sd (movemouse-down 8 1)
+  sr (movemouse-right 8 1)
+  wu (mwheel-up 50 120)
+  wd (mwheel-down 50 120)
+)
+
+(deflayer base
+  @sup z f
+  h j k l
+  left down up rght
+  spc ret m u d
+)
+
+(deflayer super
+  _ @raton _
+  _ _ _ _
+  _ _ _ _
+  _ _ _ _ _
+)
+
+(deflayer raton
+  @supr _ @lento
+  @ml @md @mu @mr
+  @ml @md @mu @mr
+  mlft mrgt mmid @wu @wd
+)
+
+(deflayer super-raton
+  _ @base _
+  _ _ _ _
+  _ _ _ _
+  _ _ _ _ _
+)
+
+(deflayer lento
+  _ _ _
+  @sl @sd @su @sr
+  @sl @sd @su @sr
+  mlft mrgt mmid @wu @wd
+)

@@ -1,0 +1,5 @@
+(defcfg
+  linux-dev /dev/input/by-id/usb-SONiX_AK820-event-kbd
+)
+
+(include layers.kbd)
