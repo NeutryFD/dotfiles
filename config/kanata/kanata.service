@@ -2,7 +2,7 @@
 Description=Kanata keyboard remapper
 
 [Service]
-ExecStart=/usr/bin/kanata --cfg %h/.config/kanata/kanata.kbd --port 127.0.0.1:7070
+ExecStart=kanata --cfg %h/.config/kanata/kanata.kbd --port 127.0.0.1:7070
 Restart=on-failure
 RestartSec=3
 
