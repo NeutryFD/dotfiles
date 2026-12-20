@@ -1,0 +1,9 @@
+[Unit]
+Description=Restart kanata when its config changes
+
+[Path]
+PathChanged=%h/.config/kanata/kanata.kbd
+PathChanged=%h/.config/kanata/layers.kbd
+
+[Install]
+WantedBy=default.target

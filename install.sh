@@ -276,15 +276,25 @@ setup_kanata() {
         sudo udevadm control --reload-rules
         sudo udevadm trigger
     fi
+    # kanata's virtual keyboard gets the system X11 layout, not the one set by setxkbmap in bspwmrc
+    if $DRY_RUN; then
+        dry "sudo localectl set-x11-keymap eu \"\" \"\" caps:escape,terminate:ctrl_alt_bksp"
+    else
+        sudo localectl set-x11-keymap eu "" "" caps:escape,terminate:ctrl_alt_bksp
+    fi
     # The host file picks the keyboard and includes layers.kbd from the same directory
     link_config "hosts/$host/kanata.kbd" "$HOME/.config/kanata/kanata.kbd"
     link_config "config/kanata/layers.kbd" "$HOME/.config/kanata/layers.kbd"
     link_config "config/kanata/kanata.service" "$HOME/.config/systemd/user/kanata.service"
+    link_config "config/kanata/kanata-reload.service" "$HOME/.config/systemd/user/kanata-reload.service"
+    link_config "config/kanata/kanata-reload.path" "$HOME/.config/systemd/user/kanata-reload.path"
     if $DRY_RUN; then
         dry "systemctl --user enable kanata"
+        dry "systemctl --user enable --now kanata-reload.path"
     else
         systemctl --user daemon-reload
         systemctl --user enable kanata
+        systemctl --user enable --now kanata-reload.path
         info "Enabled kanata.service (log out and back in so the input/uinput groups apply)"
     fi
 }

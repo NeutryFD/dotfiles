@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart kanata to load its changed config
+
+[Service]
+Type=oneshot
+# try-restart: a kanata stopped from the polybar pill stays stopped
+ExecStart=systemctl --user try-restart kanata.service
