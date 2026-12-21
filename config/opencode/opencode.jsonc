@@ -5,6 +5,7 @@
     // configDir "~/.claude" would read ~/.claude/.claude.json instead of ~/.claude.json, so Team sets none
     // Versions are pinned so the names stay true; bump both when a new model ships
     "claude-agent": {
+      "settings": { "effort": "medium" },
       "models": {
         "opus": {
           "modelID": "claude-opus-5-5",
