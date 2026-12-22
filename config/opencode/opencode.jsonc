@@ -8,22 +8,22 @@
       "settings": { "effort": "medium" },
       "models": {
         "opus": {
-          "modelID": "claude-opus-5-5",
-          "name": "Opus 5.5 (Pro)",
+          "modelID": "claude-opus-5-6",
+          "name": "Opus 5.6 (Pro)",
           "settings": { "configDir": "~/.claude-pro" }
         },
         "sonnet": {
-          "modelID": "claude-sonnet-5-5",
-          "name": "Sonnet 5.5 (Pro)",
+          "modelID": "claude-sonnet-5-6",
+          "name": "Sonnet 5.6 (Pro)",
           "settings": { "configDir": "~/.claude-pro" }
         },
         "opus-team": {
-          "modelID": "claude-opus-5-5",
-          "name": "Opus 5.5 (Team)"
+          "modelID": "claude-opus-5-6",
+          "name": "Opus 5.6 (Team)"
         },
         "sonnet-team": {
-          "modelID": "claude-sonnet-5-5",
-          "name": "Sonnet 5.5 (Team)"
+          "modelID": "claude-sonnet-5-6",
+          "name": "Sonnet 5.6 (Team)"
         },
         // Hidden: only the models named with their account are offered
         "fable": { "disabled": true },
@@ -35,8 +35,10 @@
         "claude-opus-4-7": { "disabled": true },
         "claude-opus-4-8": { "disabled": true },
         "claude-opus-5": { "disabled": true },
+        "claude-opus-5-5": { "disabled": true },
         "claude-sonnet-4-6": { "disabled": true },
-        "claude-sonnet-5": { "disabled": true }
+        "claude-sonnet-5": { "disabled": true },
+        "claude-sonnet-5-5": { "disabled": true }
       }
     },
     "google-vertex": {
