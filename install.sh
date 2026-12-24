@@ -389,7 +389,7 @@ setup_gearbox() {
     fi
     # Build as the user, install as root (make install never builds); each CLI before its panel
     for tool in devices/mm712/cli devices/mm712/panel devices/x8se/cli devices/dualsense/cli \
-        system/audio/cli system/audio/panel system/vpnhop/cli system/vpnhop/panel; do
+        devices/xbox/cli system/audio/cli system/audio/panel system/vpnhop/cli system/vpnhop/panel; do
         [[ -f "$gearbox_dir/$tool/Makefile" ]] || continue
         if $DRY_RUN; then
             dry "make -C $gearbox_dir/$tool"
