@@ -85,18 +85,19 @@ if [ "$BAR_LAYOUT" == "vertical" ]; then
     launch_left_bar "$POLYBAR_VERTICAL_CONFIG" "$DESKTOP_DISPLAY" vbar- "$DESKTOP_COUNT"
 
     launch_polybar "$POLYBAR_VERTICAL_CONFIG" "" \
-        top-gearbox top-privacy top-ai-usage top-banner top-volume top-music bottom-resources bottom-vpn bottom-ethernet
+        top-gearbox top-gamepads top-privacy top-ai-usage top-banner top-volume top-music bottom-resources bottom-vpn bottom-ethernet
 
     # visible bar edge 86 + 10 gap - window_gap
     bspc config left_padding 90
 else
-    # The Pac-Man pill fits its desktops (about 32px each); gearbox and privacy follow it 10px apart
+    # The Pac-Man pill fits its desktops (about 32px each); gearbox, gamepads and privacy follow it 10px apart
     export BSPWM_PILL_WIDTH=$(( DESKTOP_COUNT * 32 + 59 ))
     export GEARBOX_X=$(( 5 + BSPWM_PILL_WIDTH ))
-    export PRIVACY_X=$(( GEARBOX_X + 177 ))
+    export GAMEPADS_X=$(( GEARBOX_X + 107 ))
+    export PRIVACY_X=$(( GAMEPADS_X + 177 ))
     export AI_USAGE_X=$(( PRIVACY_X + 93 ))
     launch_polybar "$POLYBAR_CONFIG" "" \
-        bspwm gearbox privacy ai-usage banner volume music left status clock vpn ethernet
+        bspwm gearbox gamepads privacy ai-usage banner volume music left status clock vpn ethernet
 fi
 
 # Global paddings above also apply here: override them afterwards
