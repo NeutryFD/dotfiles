@@ -135,6 +135,8 @@ Rust guidelines:
 
 Applies to every browser frontend (TypeScript, Svelte, React, or similar) in any repository.
 
+**UI reference**: Before designing, building, or reviewing any interface, read `~/dotfiles/config/opencode/UI.md` and combine it with what the user asks for; the user's instructions win. When delegating UI work to a subagent, tell it to read that file too.
+
 1. **pnpm only**: Pin the exact version in `package.json` (`packageManager`) and commit `pnpm-lock.yaml`. Never commit `package-lock.json` or `yarn.lock`.
 2. **Supply-chain settings** in `pnpm-workspace.yaml` (see [pnpm supply-chain security](https://pnpm.io/supply-chain-security)):
    - `minimumReleaseAge: 10080` (no version younger than 7 days)
