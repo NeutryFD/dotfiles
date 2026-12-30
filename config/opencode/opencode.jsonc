@@ -94,7 +94,10 @@
     }
   },
   "model": "claude-agent/opus-team",
-  "plugins": ["git+https://github.com/NeutryFD/sopen.git#semver:^0::path:plugin"],
+  "plugins": [
+    "git+https://github.com/NeutryFD/sopen.git#semver:^0::path:plugin",
+    "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0"
+  ],
   "agents": {
     // Opus fallback for the local qwen subagent
     "explore": {
