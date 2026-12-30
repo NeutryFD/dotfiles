@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="issue-state" content="proposal">
+<title>{{TITLE}}</title>
+<style>
+:root{color-scheme:light dark;
+--ground:light-dark(#fff,oklch(.175 .02 253));--sunken:light-dark(oklch(.965 .006 250),oklch(.235 .024 253));
+--ink:light-dark(#112337,oklch(.95 .008 250));--muted:light-dark(oklch(.47 .025 253),oklch(.76 .02 250));
+--line:light-dark(oklch(.83 .013 250),oklch(.4 .028 253));--ctl:light-dark(oklch(.61 .022 253),oklch(.57 .03 253));
+--ok:light-dark(oklch(.6 .18 135),oklch(.78 .2 133));--okt:light-dark(oklch(.965 .035 135),oklch(.27 .05 140));--okink:light-dark(oklch(.45 .13 137),oklch(.82 .17 133));
+--warn:oklch(.78 .16 75);--warnt:light-dark(oklch(.968 .04 92),oklch(.27 .04 85));--warnink:light-dark(oklch(.48 .1 70),oklch(.84 .13 80));
+--bad:light-dark(oklch(.56 .2 27),oklch(.7 .18 27));--badt:light-dark(oklch(.945 .03 25),oklch(.28 .07 25));--badink:light-dark(oklch(.5 .19 27),oklch(.78 .13 25));
+--focus:light-dark(#204ce5,#9db2ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:1rem/1.4 'Atkinson Hyperlegible Next',ui-sans-serif,system-ui,sans-serif}
+a{color:inherit}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;padding:14px 20px 12px}
+h1{font-size:1.375rem;line-height:1.2;margin:0}
+.ref{margin:0 0 2px;font-size:.875rem;color:var(--muted)}
+svg{display:block;width:100%;height:100%;min-height:0}
+text{fill:var(--ink)}.lane-title{font-size:24px;font-weight:700}.name{font-size:20px;font-weight:650}.line{font-size:16px;fill:var(--muted)}.tag{font-size:16px;font-weight:650}
+.lane{fill:var(--sunken)}.box{fill:var(--ground);stroke:var(--ctl);stroke-width:1.2}
+.box.bad{fill:var(--badt);stroke:var(--bad);stroke-width:2}.box.warn{fill:var(--warnt);stroke:var(--warn);stroke-width:2}.box.good{fill:var(--okt);stroke:var(--ok);stroke-width:2}
+.tag.bad{fill:var(--badink)}.tag.warn{fill:var(--warnink)}.tag.good{fill:var(--okink)}
+.flow{fill:none;stroke:var(--ctl);stroke-width:2;marker-end:url(#arrow)}.flow.bad{stroke:var(--bad);marker-end:url(#arrow-bad)}.flow.good{stroke:var(--ok);marker-end:url(#arrow-good)}.flow.none{stroke-dasharray:5 5}
+.life{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:4 5}.row{fill:none;stroke:var(--line);stroke-width:1}.cross{fill:none;stroke:var(--bad);stroke-width:3}
+.notes{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.notes div{border-top:1px solid var(--line);padding-top:8px}
+h2{font-size:1rem;margin:0 0 2px}.notes p{margin:0;font-size:.9375rem;color:var(--muted)}
+.checks{list-style:none;margin:0;padding:8px 0 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 24px;font-size:.875rem;color:var(--muted)}
+.checks b{color:var(--ink)}
+@media(max-height:850px){.notes p{font-size:.8125rem;line-height:1.35}h2{font-size:.9375rem}}
+@media(max-width:900px){main{height:auto;display:block}main>*{margin-bottom:12px}svg{height:auto}.notes{grid-template-columns:1fr;gap:12px}}
+/*FONT*/
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="ref">{{ISSUE_LINK}} · {{REPO}} · <strong>Proposal</strong></p>
+<h1>{{TITLE}}</h1>
+</header>
+<svg viewBox="0 0 1600 608" role="img" aria-labelledby="{{SLUG}}-title {{SLUG}}-desc">
+<title id="{{SLUG}}-title">{{TITLE}}</title>
+<desc id="{{SLUG}}-desc">{{DESCRIPTION}}</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ctl)"/></marker>
+<marker id="arrow-bad" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--bad)"/></marker>
+<marker id="arrow-good" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" style="fill:var(--ok)"/></marker>
+</defs>
+{{DRAWING}}
+</svg>
+<div class="notes">
+<div><h2>Why it happened</h2><p>{{WHY}}</p></div>
+<div><h2>What changes</h2><p>{{WHAT_CHANGES}}</p></div>
+<div><h2>What was rejected</h2><p>{{REJECTED}}</p></div>
+<div><h2>Out of scope</h2><p>{{OUT_OF_SCOPE}}</p></div>
+</div>
+<ul class="checks">
+<li><b>Verified:</b> {{VERIFIED}}</li>
+<li><b>Pending:</b> {{PENDING}}</li>
+</ul>
+</main>
+</body>
+</html>
