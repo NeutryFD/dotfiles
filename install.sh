@@ -591,6 +591,7 @@ setup_opencode() {
     link_config "config/opencode/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
     link_config "config/opencode/agent" "$HOME/.config/opencode/agent"
     link_config "config/opencode/commands" "$HOME/.config/opencode/commands"
+    link_config "config/opencode/issues" "$HOME/.config/opencode/issues"
     link_config "config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
 }
 
