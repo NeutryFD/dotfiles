@@ -19,10 +19,9 @@ FONT_MARK = "/*FONT*/"
 EXCLUDE = "/issues/"
 NO_NUMBER = '<meta name="issue-number" content="">'
 GROUPS = {
-    "done": "Done",
-    "review": "In review",
-    "proposal": "Proposal",
     "general": "General",
+    "done": "Done",
+    "proposal": "Proposal",
     "draft": "Drafts",
 }
 
@@ -212,8 +211,8 @@ def describe(key: str, page: str, issue: dict | None, draft: Path | None = None)
     if closed and state != "done":
         warning = f"GitHub: closed; diagram: {GROUPS[state]}"
     # Nothing is done until GitHub closes the issue, whatever its page says
-    if not closed and (state == "done" or entry["pr"]):
-        state = "review"
+    if not closed:
+        state = "proposal"
     # GitHub only draws Mermaid on its own site, and the diagram tab already shows it
     body = re.sub(r'<section class="[^"]*js-render-needs-enrichment.*?</section>', "", issue["bodyHTML"], flags=re.DOTALL)
     return entry | {"title": issue["title"], "url": issue["url"], "body": body, "group": state, "warning": warning}

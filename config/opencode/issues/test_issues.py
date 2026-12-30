@@ -75,13 +75,13 @@ class IssuesTest(unittest.TestCase):
         for text in ("Done", "Drafts", "General", "Issue 7", "https://github.com/o/r/issues/7"):
             self.assertIn(text, page)
 
-    def test_groups_go_from_done_to_drafts(self):
+    def test_general_goes_first_and_drafts_last(self):
         self.add("page-7", "done", number="7")
         self.add("page-8", number="8")
         self.add("draft-plan", number="")
         self.add("flujo")
         page = self.build(closed(7), closed(8) | {"state": "OPEN"})
-        self.assertEqual(re.findall('<summary[^>]*><h2>(.*?)</h2>', page), ["Done", "Proposal", "General", "Drafts"])
+        self.assertEqual(re.findall('<summary[^>]*><h2>(.*?)</h2>', page), ["General", "Done", "Proposal", "Drafts"])
 
     def test_closed_issue_with_unfinished_diagram_is_flagged(self):
         self.add("page-7", "proposal", number="7")
@@ -89,12 +89,12 @@ class IssuesTest(unittest.TestCase):
 
     def test_open_issue_is_never_done(self):
         path = self.add("page-7", "done", number="7")
-        for state, group in (("OPEN", "In review"), ("CLOSED", "Done")):
+        for state, group in (("OPEN", "Proposal"), ("CLOSED", "Done")):
             page = self.build(closed(7) | {"state": state})
             self.assertEqual(re.findall("<summary[^>]*><h2>(.*?)</h2>", page), [group])
         path.write_text(issues.set_meta(path.read_text(), "issue-state", "proposal"))
         path.write_text(issues.set_meta(path.read_text(), "issue-pr", "https://github.com/o/r/pull/9"))
-        self.assertIn("<h2>In review</h2>", self.build(closed(7) | {"state": "OPEN"}))
+        self.assertIn("<h2>Proposal</h2>", self.build(closed(7) | {"state": "OPEN"}))
 
     def test_matching_states_are_not_flagged(self):
         self.add("page-7", "done", number="7")
