@@ -153,7 +153,7 @@ Read that reference first. Use the same type for the error and the solution, so 
 | State | `issue-state` | Header | Second panel |
 |---|---|---|---|
 | Draft or approved issue | `proposal` | Proposal | Proposal |
-| Open PR | `proposal` | In review | In review |
+| Open PR | `proposal` | Proposal | Proposal, with the PR link |
 | Merged and checked | `done` | Done, with the date | Now |
 
 With a number, the header links to the issue. With a PR, add its link there and `<meta name="issue-pr" content="<url>">`. If the final solution differs from the proposal, say in "What changes" what changed and why.
