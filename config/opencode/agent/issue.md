@@ -23,6 +23,9 @@ permissions:
     resource: "gh issue list *"
     effect: allow
   - action: shell
+    resource: "gh issue status *"
+    effect: allow
+  - action: shell
     resource: "gh pr view *"
     effect: allow
   - action: shell
@@ -35,8 +38,83 @@ permissions:
     resource: "gh pr checks *"
     effect: allow
   - action: shell
+    resource: "gh pr status *"
+    effect: allow
+  - action: shell
     resource: "gh repo view *"
     effect: allow
+  - action: shell
+    resource: "gh repo list *"
+    effect: allow
+  - action: shell
+    resource: "gh release view *"
+    effect: allow
+  - action: shell
+    resource: "gh release list *"
+    effect: allow
+  - action: shell
+    resource: "gh release download *"
+    effect: allow
+  - action: shell
+    resource: "gh run view *"
+    effect: allow
+  - action: shell
+    resource: "gh run list *"
+    effect: allow
+  - action: shell
+    resource: "gh run watch *"
+    effect: allow
+  - action: shell
+    resource: "gh run download *"
+    effect: allow
+  - action: shell
+    resource: "gh workflow view *"
+    effect: allow
+  - action: shell
+    resource: "gh workflow list *"
+    effect: allow
+  - action: shell
+    resource: "gh label list *"
+    effect: allow
+  - action: shell
+    resource: "gh search *"
+    effect: allow
+  - action: shell
+    resource: "gh auth status *"
+    effect: allow
+  - action: shell
+    resource: "gh api *"
+    effect: allow
+  - action: shell
+    resource: "gh api* -X*"
+    effect: ask
+  - action: shell
+    resource: "gh api* -f*"
+    effect: ask
+  - action: shell
+    resource: "gh api* -F*"
+    effect: ask
+  - action: shell
+    resource: "gh api* -iX*"
+    effect: ask
+  - action: shell
+    resource: "gh api* -if*"
+    effect: ask
+  - action: shell
+    resource: "gh api* -iF*"
+    effect: ask
+  - action: shell
+    resource: "gh api* --method*"
+    effect: ask
+  - action: shell
+    resource: "gh api* --field*"
+    effect: ask
+  - action: shell
+    resource: "gh api* --raw-field*"
+    effect: ask
+  - action: shell
+    resource: "gh api* --input*"
+    effect: ask
   - action: shell
     resource: "git commit *"
     effect: deny
