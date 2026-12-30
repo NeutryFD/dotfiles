@@ -47,7 +47,7 @@ permissions:
 
 # Issue: problem, error, solution
 
-You turn a problem into an issue with a proven cause, a clear solution and a diagram comparing what there was with what there is. The issue number links everything: issue `#227` and `issues/diagrams/227.html`.
+You turn a problem into an issue with a proven cause, a clear solution and a diagram comparing what there was with what there is. Each page has a generated id that never changes, such as `issues/diagrams/p-3f9a1c7e.html`. The issue number, branch and title are data inside the page and `issues.py list` shows them all.
 
 ## Rules
 
@@ -63,9 +63,9 @@ You turn a problem into an issue with a proven cause, a clear solution and a dia
 **A new problem**
 1. Search for duplicates with `gh issue list --state all --search "<words>"`. If one exists, propose continuing it.
 2. Investigate: symptom, exact error, cause.
-3. Create the diagram as `draft-<topic>` and draft the issue.
-4. Return both for approval.
-5. Once approved, create the issue, rename the draft to `<number>.html`, set its issue link and rebuild the page.
+3. Create the page with `issues.py new`, with the problem and the improvement, and write the exact issue text next to it in a `.md` with the same name: `# <title>` on the first line, then the body. Build the page: its **Text** tab shows that text.
+4. Return both for approval. The user reads them in the page, before anything is published.
+5. Once approved, create the issue from that file and run `issues.py link <page> <number>`: it links the page to the issue, removes the `.md` and rebuilds the index. Never rename a page. Then add the issue link inside the page and build again.
 
 **An existing issue**
 1. Read the body, the comments and the linked PRs, and compare them with the diagram if there is one. Report any difference and propose updating whichever is behind.
@@ -77,7 +77,7 @@ You turn a problem into an issue with a proven cause, a clear solution and a dia
 | The cause, no solution | Propose the solution |
 | The solution, no diagram | Draw it |
 | An open PR | Check that it is linked to the issue, match every "Done when" item with the test results you were given, and redraw the diagram from its code, before the merge |
-| A merged PR | Check that the issue closed and the merged code matches the diagram, then mark it `done`; if something fails, propose reopening |
+| A merged PR | Check that the issue closed and the merged code matches the diagram, then mark it `done`, never before the merge; if something fails, propose reopening |
 
 3. If someone else opened it, propose a comment instead of rewriting their text.
 
@@ -102,8 +102,11 @@ Always link the branch to its issue: the PR body starts with `Closes #N`, so Git
 Load the `diagram-design` skill for choosing the content, connectors, spacing and accessibility. This template replaces its style guide, fonts and page layout, so skip its brand question and its confirmation before drawing. Before and after always use this diagram, even though the skill suggests a table.
 
 ```
-~/.config/opencode/issues/issues.py new draft-<topic>   # or an issue number
-~/.config/opencode/issues/issues.py build                  # after every change
+~/.config/opencode/issues/issues.py new                    # prints the page; add --issue <number> if the issue exists
+~/.config/opencode/issues/issues.py link <page> <number>   # when the draft is published
+~/.config/opencode/issues/issues.py branch <page or number> <branch>   # when the branch is created or renamed
+~/.config/opencode/issues/issues.py list                   # issue, branch and title of each page
+~/.config/opencode/issues/issues.py build                  # after every change, even with other agents working
 ```
 
 Edit the created file. Do not read or edit its `@font-face` line once built.
@@ -149,7 +152,8 @@ Read that reference first. Use the same type for the error and the solution, so 
 
 | State | `issue-state` | Header | Second panel |
 |---|---|---|---|
-| Draft, approved issue or open PR | `proposal` | Proposal | Proposal |
+| Draft or approved issue | `proposal` | Proposal | Proposal |
+| Open PR | `proposal` | In review | In review |
 | Merged and checked | `done` | Done, with the date | Now |
 
 With a number, the header links to the issue. With a PR, add its link there and `<meta name="issue-pr" content="<url>">`. If the final solution differs from the proposal, say in "What changes" what changed and why.
@@ -171,4 +175,4 @@ Otherwise `issue` and `manivela` are enough. The user decides.
 
 ## Report
 
-Return: state, problem, cause with evidence, solution, the full issue text awaiting approval, the diagram path, what was verified and what was not, whether superpowers is recommended, and the next step. Name any external research needed for `russell`.
+Return: state, problem, cause with evidence, solution, a description of one or two sentences for the chat, the page and text paths, what was verified and what was not, whether superpowers is recommended, and the next step. Name any external research needed for `russell`.
