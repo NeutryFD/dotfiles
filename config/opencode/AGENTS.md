@@ -85,6 +85,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 5. **Merge message**: Preserve GitHub's default merge commit message, including the pull request number and source branch. Do not replace it with a custom title such as `merge: <branch>`.
 6. **Verify**: After merging, verify that the resulting merge commit message includes the pull request number.
 7. **Small pull requests**: Open several small, focused pull requests instead of one large one: one branch and pull request per independent change (for example per component, fix or docs change). Plan the split before committing, and propose it to the user when a change set grows beyond a single concern.
+8. **Clean up merged branches**: After every merge, without asking again, update the local default branch and delete the merged branch, locally and on the remote, with its worktree and temporary files. First confirm that the pull request is merged and that nothing is uncommitted or unpushed; use `git branch -d`, never `-D`. Never delete trunk or release branches, unmerged branches, or other people's branches; report them instead. A repository's stricter rules win.
 
 ## Cluster Changes
 
